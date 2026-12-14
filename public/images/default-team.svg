@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect width="128" height="128" rx="24" fill="#5a0e0f"/>
+  <rect x="4" y="4" width="120" height="120" rx="20" stroke="#94292a" stroke-width="3"/>
+  <path d="M64 26L94 38V62C94 81.5 81.2 98.4 64 104C46.8 98.4 34 81.5 34 62V38L64 26Z" fill="#741415" stroke="#e1d9d4" stroke-width="3" stroke-linejoin="round"/>
+  <text x="64" y="72" text-anchor="middle" fill="#e1d9d4" font-family="system-ui, sans-serif" font-weight="900" font-size="24">PDE</text>
+</svg>

@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-bg: #741415;
+  --brand-surface: #5a0e0f;
+  --brand-surface-alt: #470a0b;
+  --brand-obsidian: #160405;
+  --brand-cream: #e1d9d4;
+  --brand-cream-bright: #f5f0eb;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--brand-bg);
+  color: var(--brand-cream);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #470a0b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #94292a;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #e1d9d4;
+}
+
+/* Cortes biselados diagonales inspirados en el logo PDE */
+.clip-slash {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 18px) 0,
+    100% 18px,
+    100% 100%,
+    18px 100%,
+    0 calc(100% - 18px)
+  );
+}
+
+.clip-slash-sm {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+}
+
+.text-outline-cream {
+  -webkit-text-stroke: 1.5px #e1d9d4;
+  color: transparent;
+}
+
+.bg-grid-pde {
+  background-image:
+    linear-gradient(to right, rgba(225, 217, 212, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(225, 217, 212, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 26s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes float3d {
+  0%,
+  100% {
+    transform: rotateX(4deg) rotateY(-6deg) translateY(0px);
+  }
+  50% {
+    transform: rotateX(-4deg) rotateY(6deg) translateY(-8px);
+  }
+}
+
+.animate-float3d {
+  animation: float3d 6s ease-in-out infinite;
+}
+
+@keyframes slashIn {
+  from {
+    opacity: 0;
+    transform: translateY(22px) skewX(-2deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) skewX(0);
+  }
+}
+
+.animate-slash-in {
+  animation: slashIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-float3d,
+  .animate-slash-in {
+    animation: none !important;
+  }
+}
