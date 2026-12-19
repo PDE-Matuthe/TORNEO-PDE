@@ -293,6 +293,61 @@ export type Database = {
           },
         ]
       }
+      predicciones: {
+        Row: {
+          id: string
+          torneo_id: string
+          partida_id: string
+          usuario_key: string
+          nombre_usuario: string
+          equipo_elegido_id: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          torneo_id: string
+          partida_id: string
+          usuario_key: string
+          nombre_usuario: string
+          equipo_elegido_id: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          torneo_id?: string
+          partida_id?: string
+          usuario_key?: string
+          nombre_usuario?: string
+          equipo_elegido_id?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'predicciones_torneo_id_fkey'
+            columns: ['torneo_id']
+            isOneToOne: false
+            referencedRelation: 'torneos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'predicciones_partida_id_fkey'
+            columns: ['partida_id']
+            isOneToOne: false
+            referencedRelation: 'partidas'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'predicciones_equipo_elegido_id_fkey'
+            columns: ['equipo_elegido_id']
+            isOneToOne: false
+            referencedRelation: 'equipos'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -320,6 +375,8 @@ export type Database = {
           total_assists: number
           kda_ratio: number
           mvp_score: number
+          kp_pct: number
+          dmg_share_pct: number
         }[]
       }
     }
@@ -337,6 +394,7 @@ export type Equipo = Database['public']['Tables']['equipos']['Row']
 export type Jugador = Database['public']['Tables']['jugadores']['Row']
 export type Partida = Database['public']['Tables']['partidas']['Row']
 export type Estadistica = Database['public']['Tables']['estadisticas']['Row']
+export type Prediccion = Database['public']['Tables']['predicciones']['Row']
 
 export type MvpRankingRow = Database['public']['Functions']['get_mvp_ranking']['Returns'][number]
 

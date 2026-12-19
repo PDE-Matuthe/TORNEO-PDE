@@ -1,12 +1,47 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import type { Database } from '@/types/database'
-import { isSupabaseConfigured } from '@/lib/env'
+import { isLocalDbEnabled, isSupabaseConfigured } from '@/lib/env'
+import {
+  decodeLocalSession,
+  isAdminUser,
+  LOCAL_SESSION_COOKIE_NAME,
+} from '@/lib/local-db/auth-constants'
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
   })
+
+  if (isLocalDbEnabled()) {
+    const session = decodeLocalSession(request.cookies.get(LOCAL_SESSION_COOKIE_NAME)?.value)
+    const isAdmin = session?.rol === 'ADMIN'
+    const pathname = request.nextUrl.pathname
+
+    if (pathname.startsWith('/admin')) {
+      if (!session) {
+        const loginUrl = request.nextUrl.clone()
+        loginUrl.pathname = '/login'
+        loginUrl.searchParams.set('redirectTo', pathname)
+        return NextResponse.redirect(loginUrl)
+      }
+      if (!isAdmin) {
+        const homeUrl = request.nextUrl.clone()
+        homeUrl.pathname = '/'
+        homeUrl.search = ''
+        return NextResponse.redirect(homeUrl)
+      }
+    }
+
+    if ((pathname === '/login' || pathname === '/register') && session) {
+      const targetUrl = request.nextUrl.clone()
+      targetUrl.pathname = isAdmin ? '/admin' : '/'
+      targetUrl.search = ''
+      return NextResponse.redirect(targetUrl)
+    }
+
+    return supabaseResponse
+  }
 
   if (!isSupabaseConfigured()) {
     return supabaseResponse
@@ -37,18 +72,28 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   const pathname = request.nextUrl.pathname
+  const userIsAdmin = isAdminUser(user)
 
-  if (pathname.startsWith('/admin') && !user) {
-    const loginUrl = request.nextUrl.clone()
-    loginUrl.pathname = '/login'
-    loginUrl.searchParams.set('redirectTo', pathname)
-    return NextResponse.redirect(loginUrl)
+  if (pathname.startsWith('/admin')) {
+    if (!user) {
+      const loginUrl = request.nextUrl.clone()
+      loginUrl.pathname = '/login'
+      loginUrl.searchParams.set('redirectTo', pathname)
+      return NextResponse.redirect(loginUrl)
+    }
+    if (!userIsAdmin) {
+      const homeUrl = request.nextUrl.clone()
+      homeUrl.pathname = '/'
+      homeUrl.search = ''
+      return NextResponse.redirect(homeUrl)
+    }
   }
 
-  if (pathname === '/login' && user) {
-    const adminUrl = request.nextUrl.clone()
-    adminUrl.pathname = '/admin'
-    return NextResponse.redirect(adminUrl)
+  if ((pathname === '/login' || pathname === '/register') && user) {
+    const targetUrl = request.nextUrl.clone()
+    targetUrl.pathname = userIsAdmin ? '/admin' : '/'
+    targetUrl.search = ''
+    return NextResponse.redirect(targetUrl)
   }
 
   return supabaseResponse

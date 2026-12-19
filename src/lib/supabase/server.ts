@@ -1,9 +1,15 @@
 import { createServerClient } from '@supabase/ssr'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { cookies } from 'next/headers'
 import type { Database } from '@/types/database'
-import { getSupabaseEnv, isSupabaseConfigured } from '@/lib/env'
+import { getSupabaseEnv, isLocalDbEnabled, isSupabaseConfigured } from '@/lib/env'
+import { createLocalDbServerClient } from '@/lib/local-db/client'
 
 export async function createSupabaseServerClient() {
+  if (isLocalDbEnabled()) {
+    return createLocalDbServerClient() as unknown as SupabaseClient<Database>
+  }
+
   if (!isSupabaseConfigured()) {
     return null
   }

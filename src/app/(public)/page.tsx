@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import { ArrowRight, Calendar, Crown, GitFork, History, Radio, Users } from 'lucide-react'
-import { isSupabaseConfigured } from '@/lib/env'
+import { ArrowRight, Calendar, Crown, GitFork, Radio, Users } from 'lucide-react'
+import { isDatabaseConfigured } from '@/lib/env'
 import { getGlobalCounts, getTorneoActivo } from '@/lib/queries/torneos'
 import { getPartidasByTorneo } from '@/lib/queries/partidas'
 import { getLatestYoutubeVideos } from '@/lib/services/youtube'
@@ -14,7 +14,7 @@ import { AnimatedStatsBar } from '@/components/home/AnimatedStatsBar'
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  const configured = isSupabaseConfigured()
+  const configured = isDatabaseConfigured()
   const [torneoActivo, counts, videosYoutube] = await Promise.all([
     getTorneoActivo(),
     getGlobalCounts(),
@@ -45,14 +45,6 @@ export default async function HomePage() {
       }
     : null
 
-  const bracketStages = [
-    { step: '01', count: '16', label: 'Equipos', sub: 'Cupo Oficial' },
-    { step: '02', count: '08', label: 'Octavos', sub: 'Llave Inicial Bo1' },
-    { step: '03', count: '04', label: 'Cuartos', sub: 'Eliminación Directa' },
-    { step: '04', count: '02', label: 'Semifinal', sub: 'Rumbo al Título' },
-    { step: '05', count: '01', label: 'Gran Final', sub: 'Campeón PDE' },
-  ]
-
   return (
     <div className="overflow-x-clip">
       {/* 1. INTRO SCROLLYTELLING 3D: NEGRO PURO ("PDE") -> COPA 3D + COLORES PDE */}
@@ -63,135 +55,109 @@ export default async function HomePage() {
         proximaPartida={proximaPartida}
       />
 
-      {/* 2. CAMINO AL TÍTULO & PARTIDAS DE HOY (SOBRE OBSIDIANA PROFUNDA) */}
-      <section className="py-16 md:py-20 bg-brand-obsidian border-b border-brand-border relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-14">
-          {partidasHoy.length > 0 && (
-            <RevealOnScroll>
-              <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-brand-border/60 pb-4">
-                  <div className="flex items-center gap-3">
-                    <Radio className="w-5 h-5 text-brand-red-hover animate-pulse" />
-                    <h2 className="font-display text-3xl sm:text-4xl uppercase tracking-tight text-brand-cream-bright">
-                      Partidas de Hoy
-                    </h2>
-                  </div>
-                  <Link
-                    href="/calendario"
-                    className="text-xs font-mono font-bold uppercase tracking-widest text-brand-cream-muted hover:text-brand-cream-bright inline-flex items-center gap-2"
-                  >
-                    Ver calendario completo <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
+      {/* 1B. CINTA DE TRANSICIÓN EN VIVO */}
+      <div className="bg-brand-obsidian border-y border-brand-border/80 py-3 overflow-hidden relative select-none">
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand-cream/50 to-transparent animate-glow-line" />
+        <div className="animate-marquee items-center gap-10 text-[11px] font-mono font-bold uppercase tracking-[0.28em] text-brand-cream-muted">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="flex items-center gap-10 shrink-0 pr-10">
+              <span className="text-brand-cream-bright">PUNILLA DEERS ESPORTS</span>
+              <span className="text-brand-cream/40">◆</span>
+              <span>TORNEO OFICIAL</span>
+              <span className="text-brand-cream/40">◆</span>
+              <span>BO1 ELIMINACIÓN DIRECTA</span>
+              <span className="text-brand-cream/40">◆</span>
+              <span>16 ESCUADRAS</span>
+              <span className="text-brand-cream/40">◆</span>
+              <span className="text-brand-cream-bright">MVP COMPETITIVO</span>
+              <span className="text-brand-cream/40">◆</span>
+            </div>
+          ))}
+        </div>
+      </div>
 
-                <div className="grid gap-4">
-                  {partidasHoy.map((match) => (
-                    <TiltCard3D key={match.id} maxTilt={4}>
-                      <Link
-                        href={`/partida/${match.id}`}
-                        className="group bg-brand-surface-alt hover:bg-brand-surface border border-brand-border hover:border-brand-cream p-5 clip-slash flex flex-col md:flex-row items-center justify-between gap-6 transition-colors block"
-                      >
-                        <div className="text-center md:text-left min-w-[110px]">
-                          <div className="text-2xl font-black text-brand-cream-bright font-mono">
-                            {formatHoraAR(match.fecha_partida)}
-                          </div>
-                          <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-brand-cream-muted">
-                            {match.estado === 'EN_VIVO'
-                              ? '● EN VIVO'
-                              : match.estado === 'FINALIZADO'
-                                ? 'Finalizado'
-                                : 'Programado'}
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-5 md:gap-10 flex-1 justify-center w-full">
-                          <div className="flex items-center gap-3 flex-1 justify-end">
-                            <span className="text-brand-cream-bright font-bold text-base md:text-lg hidden sm:block text-right">
-                              {match.equipo_azul?.nombre || 'Por definir'}
-                            </span>
-                            <img
-                              src={match.equipo_azul?.logo_url || '/images/default-team.svg'}
-                              alt={match.equipo_azul?.nombre || 'Azul'}
-                              className="w-12 h-12 object-contain"
-                            />
-                          </div>
-                          <span className="font-display text-2xl text-brand-cream">VS</span>
-                          <div className="flex items-center gap-3 flex-1 justify-start">
-                            <img
-                              src={match.equipo_rojo?.logo_url || '/images/default-team.svg'}
-                              alt={match.equipo_rojo?.nombre || 'Rojo'}
-                              className="w-12 h-12 object-contain"
-                            />
-                            <span className="text-brand-cream-bright font-bold text-base md:text-lg hidden sm:block text-left">
-                              {match.equipo_rojo?.nombre || 'Por definir'}
-                            </span>
-                          </div>
-                        </div>
-
-                        <span className="bg-brand-bg border border-brand-border text-brand-cream text-xs font-mono font-bold px-4 py-1.5 clip-slash-sm uppercase tracking-widest">
-                          {match.fase_torneo}
-                        </span>
-                      </Link>
-                    </TiltCard3D>
-                  ))}
-                </div>
-              </div>
-            </RevealOnScroll>
-          )}
-
-          {/* Diagrama visual del formato Octavos Bo1 */}
-          <RevealOnScroll>
-            <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div>
-                  <div className="text-[11px] font-mono font-bold uppercase tracking-[0.25em] text-brand-cream-muted mb-1">
-                    ESTRUCTURA DE COMPETENCIA
-                  </div>
-                  <h2 className="font-display text-3xl sm:text-5xl uppercase tracking-tight text-brand-cream-bright">
-                    CAMINO A LA GRAN FINAL
+      {/* 2. PARTIDAS DE HOY (SOBRE OBSIDIANA PROFUNDA) */}
+      {partidasHoy.length > 0 && (
+        <section className="py-16 md:py-20 bg-brand-obsidian border-b border-brand-border relative">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+            <RevealOnScroll variant="slash">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-brand-border/60 pb-4">
+                <div className="flex items-center gap-3">
+                  <Radio className="w-5 h-5 text-brand-red-hover animate-pulse" />
+                  <h2 className="font-display text-3xl sm:text-4xl uppercase tracking-tight text-brand-cream-bright">
+                    Partidas de Hoy
                   </h2>
                 </div>
                 <Link
-                  href="/bracket"
-                  className="bg-brand-cream hover:bg-brand-cream-bright text-brand-surface-alt font-black uppercase tracking-widest text-xs px-5 py-3 clip-slash-sm inline-flex items-center gap-2 self-start sm:self-auto"
+                  href="/calendario"
+                  className="text-xs font-mono font-bold uppercase tracking-widest text-brand-cream-muted hover:text-brand-cream-bright inline-flex items-center gap-2"
                 >
-                  Abrir Llave Completa <ArrowRight className="w-4 h-4" />
+                  Ver calendario completo <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
+            </RevealOnScroll>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-                {bracketStages.map((st, idx) => (
-                  <div
-                    key={st.step}
-                    className={`relative p-5 border clip-slash transition-colors ${
-                      idx === bracketStages.length - 1
-                        ? 'bg-brand-bg border-brand-cream col-span-2 sm:col-span-1'
-                        : 'bg-brand-surface-alt border-brand-border hover:border-brand-cream/60'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between text-[10px] font-mono text-brand-cream-muted mb-3">
-                      <span>FASE {st.step}</span>
-                      <span>BO1</span>
-                    </div>
-                    <div className="font-display text-4xl sm:text-5xl text-brand-cream-bright leading-none">
-                      {st.count}
-                    </div>
-                    <div className="mt-2 text-sm font-black uppercase tracking-wider text-brand-cream">
-                      {st.label}
-                    </div>
-                    <div className="text-[11px] text-brand-cream-muted mt-0.5">{st.sub}</div>
-                  </div>
-                ))}
-              </div>
+            <div className="grid gap-4">
+              {partidasHoy.map((match, idx) => (
+                <RevealOnScroll key={match.id} variant="up" delayMs={idx * 90}>
+                  <TiltCard3D maxTilt={4}>
+                    <Link
+                      href={`/partida/${match.id}`}
+                      className="group pde-shimmer-card bg-brand-surface-alt hover:bg-brand-surface border border-brand-border hover:border-brand-cream p-5 clip-slash flex flex-col md:flex-row items-center justify-between gap-6 transition-colors block"
+                    >
+                      <div className="text-center md:text-left min-w-[110px]">
+                        <div className="text-2xl font-black text-brand-cream-bright font-mono">
+                          {formatHoraAR(match.fecha_partida)}
+                        </div>
+                        <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-brand-cream-muted">
+                          {match.estado === 'EN_VIVO'
+                            ? '● EN VIVO'
+                            : match.estado === 'FINALIZADO'
+                              ? 'Finalizado'
+                              : 'Programado'}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-5 md:gap-10 flex-1 justify-center w-full">
+                        <div className="flex items-center gap-3 flex-1 justify-end">
+                          <span className="text-brand-cream-bright font-bold text-base md:text-lg hidden sm:block text-right">
+                            {match.equipo_azul?.nombre || 'Por definir'}
+                          </span>
+                          <img
+                            src={match.equipo_azul?.logo_url || '/images/default-team.svg'}
+                            alt={match.equipo_azul?.nombre || 'Azul'}
+                            className="w-12 h-12 object-contain group-hover:scale-110 transition-transform duration-300"
+                          />
+                        </div>
+                        <span className="font-display text-2xl text-brand-cream">VS</span>
+                        <div className="flex items-center gap-3 flex-1 justify-start">
+                          <img
+                            src={match.equipo_rojo?.logo_url || '/images/default-team.svg'}
+                            alt={match.equipo_rojo?.nombre || 'Rojo'}
+                            className="w-12 h-12 object-contain group-hover:scale-110 transition-transform duration-300"
+                          />
+                          <span className="text-brand-cream-bright font-bold text-base md:text-lg hidden sm:block text-left">
+                            {match.equipo_rojo?.nombre || 'Por definir'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <span className="bg-brand-bg border border-brand-border text-brand-cream text-xs font-mono font-bold px-4 py-1.5 clip-slash-sm uppercase tracking-widest">
+                        {match.fase_torneo}
+                      </span>
+                    </Link>
+                  </TiltCard3D>
+                </RevealOnScroll>
+              ))}
             </div>
-          </RevealOnScroll>
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       {/* 3. ESTADÍSTICAS ANIMADAS CON INVERSIÓN ROJO <-> CREMA */}
       <section className="py-16 md:py-20 bg-brand-bg bg-grid-pde border-b border-brand-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
-          <RevealOnScroll>
+          <RevealOnScroll variant="slash">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
                 <div className="text-[11px] font-mono font-bold uppercase tracking-[0.25em] text-brand-cream-muted mb-1">
@@ -201,12 +167,6 @@ export default async function HomePage() {
                   NÚMEROS DE LA COMPETENCIA
                 </h2>
               </div>
-              <Link
-                href="/torneos-anteriores"
-                className="text-xs font-mono font-bold uppercase tracking-widest text-brand-cream hover:text-brand-cream-bright inline-flex items-center gap-2"
-              >
-                <History className="w-4 h-4" /> Ver historial de ediciones
-              </Link>
             </div>
           </RevealOnScroll>
 
@@ -225,7 +185,7 @@ export default async function HomePage() {
         className="py-16 md:py-24 bg-brand-surface border-b border-brand-border"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-10">
-          <RevealOnScroll>
+          <RevealOnScroll variant="slash">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
                 <span className="inline-block px-3.5 py-1 bg-brand-cream text-brand-surface-alt text-[11px] font-mono font-black tracking-widest uppercase clip-slash-sm mb-4">
@@ -244,11 +204,11 @@ export default async function HomePage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* 01 - BRACKET (7 cols) */}
-            <div className="lg:col-span-7">
+            <RevealOnScroll variant="left" delayMs={60} className="lg:col-span-7">
               <TiltCard3D>
                 <Link
-                  href="/bracket"
-                  className="group relative h-full min-h-[260px] bg-brand-obsidian border border-brand-border hover:border-brand-cream clip-slash p-7 sm:p-9 flex flex-col justify-between overflow-hidden block transition-colors"
+                  href="/calendario?vista=bracket"
+                  className="group pde-shimmer-card relative h-full min-h-[260px] bg-brand-obsidian border border-brand-border hover:border-brand-cream clip-slash p-7 sm:p-9 flex flex-col justify-between overflow-hidden block transition-colors"
                 >
                   <img
                     src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Aatrox_0.jpg"
@@ -279,14 +239,14 @@ export default async function HomePage() {
                   </div>
                 </Link>
               </TiltCard3D>
-            </div>
+            </RevealOnScroll>
 
             {/* 02 - RANKING MVP (5 cols) */}
-            <div className="lg:col-span-5">
+            <RevealOnScroll variant="right" delayMs={140} className="lg:col-span-5">
               <TiltCard3D>
                 <Link
                   href="/mvp"
-                  className="group relative h-full min-h-[260px] bg-brand-bg border border-brand-border hover:border-brand-cream clip-slash p-7 sm:p-9 flex flex-col justify-between overflow-hidden block transition-colors"
+                  className="group pde-shimmer-card relative h-full min-h-[260px] bg-brand-bg border border-brand-border hover:border-brand-cream clip-slash p-7 sm:p-9 flex flex-col justify-between overflow-hidden block transition-colors"
                 >
                   <img
                     src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yasuo_0.jpg"
@@ -316,14 +276,14 @@ export default async function HomePage() {
                   </div>
                 </Link>
               </TiltCard3D>
-            </div>
+            </RevealOnScroll>
 
             {/* 03 - CALENDARIO (5 cols) */}
-            <div className="lg:col-span-5">
+            <RevealOnScroll variant="left" delayMs={200} className="lg:col-span-5">
               <TiltCard3D>
                 <Link
                   href="/calendario"
-                  className="group relative h-full min-h-[240px] bg-brand-surface-alt border border-brand-border hover:border-brand-cream clip-slash p-7 sm:p-9 flex flex-col justify-between overflow-hidden block transition-colors"
+                  className="group pde-shimmer-card relative h-full min-h-[240px] bg-brand-surface-alt border border-brand-border hover:border-brand-cream clip-slash p-7 sm:p-9 flex flex-col justify-between overflow-hidden block transition-colors"
                 >
                   <div className="relative z-10 flex items-center justify-between">
                     <span className="font-mono text-xs font-bold uppercase tracking-[0.25em] text-brand-cream-muted">
@@ -347,14 +307,14 @@ export default async function HomePage() {
                   </div>
                 </Link>
               </TiltCard3D>
-            </div>
+            </RevealOnScroll>
 
             {/* 04 - EQUIPOS (7 cols) */}
-            <div className="lg:col-span-7">
+            <RevealOnScroll variant="right" delayMs={280} className="lg:col-span-7">
               <TiltCard3D>
                 <Link
                   href="/equipos"
-                  className="group relative h-full min-h-[240px] bg-brand-obsidian border border-brand-border hover:border-brand-cream clip-slash p-7 sm:p-9 flex flex-col justify-between overflow-hidden block transition-colors"
+                  className="group pde-shimmer-card relative h-full min-h-[240px] bg-brand-obsidian border border-brand-border hover:border-brand-cream clip-slash p-7 sm:p-9 flex flex-col justify-between overflow-hidden block transition-colors"
                 >
                   <img
                     src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Darius_0.jpg"
@@ -385,7 +345,7 @@ export default async function HomePage() {
                   </div>
                 </Link>
               </TiltCard3D>
-            </div>
+            </RevealOnScroll>
           </div>
         </div>
       </section>
@@ -393,7 +353,7 @@ export default async function HomePage() {
       {/* 5. TRANSMISIÓN // ÚLTIMOS VIDEOS */}
       <section className="py-16 md:py-20 bg-brand-obsidian">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <RevealOnScroll>
+          <RevealOnScroll variant="slash">
             <div className="flex items-center justify-between mb-8">
               <div>
                 <div className="text-[11px] font-mono font-bold uppercase tracking-[0.25em] text-brand-cream-muted mb-1">
@@ -416,29 +376,28 @@ export default async function HomePage() {
 
           {videosYoutube.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {videosYoutube.map((video) => (
-                <div
-                  key={video.id}
-                  className="bg-brand-surface border border-brand-border hover:border-brand-cream clip-slash p-3 flex flex-col gap-3 transition-colors"
-                >
-                  <div className="aspect-video overflow-hidden bg-brand-surface-alt">
-                    <iframe
-                      className="w-full h-full"
-                      src={`https://www.youtube.com/embed/${video.id}`}
-                      title={video.titulo}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
+              {videosYoutube.map((video, idx) => (
+                <RevealOnScroll key={video.id} variant="scale" delayMs={idx * 110}>
+                  <div className="bg-brand-surface border border-brand-border hover:border-brand-cream hover:-translate-y-1.5 clip-slash p-3 flex flex-col gap-3 transition-all duration-300 h-full">
+                    <div className="aspect-video overflow-hidden bg-brand-surface-alt">
+                      <iframe
+                        className="w-full h-full"
+                        src={`https://www.youtube.com/embed/${video.id}`}
+                        title={video.titulo}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    </div>
+                    <div className="px-1 pb-1">
+                      <h4 className="text-brand-cream-bright text-sm font-bold line-clamp-2">
+                        {video.titulo}
+                      </h4>
+                      <span className="text-brand-cream-muted font-mono text-xs">
+                        {video.fecha}
+                      </span>
+                    </div>
                   </div>
-                  <div className="px-1 pb-1">
-                    <h4 className="text-brand-cream-bright text-sm font-bold line-clamp-2">
-                      {video.titulo}
-                    </h4>
-                    <span className="text-brand-cream-muted font-mono text-xs">
-                      {video.fecha}
-                    </span>
-                  </div>
-                </div>
+                </RevealOnScroll>
               ))}
             </div>
           ) : (

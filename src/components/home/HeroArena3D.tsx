@@ -280,7 +280,7 @@ export function HeroArena3D({
             {/* CTAs biselados */}
             <div className="flex flex-wrap items-center gap-4 pt-1">
               <Link
-                href="/bracket"
+                href="/calendario?vista=bracket"
                 className="group relative overflow-hidden bg-brand-cream hover:bg-brand-cream-bright text-brand-surface-alt font-black uppercase tracking-widest text-xs sm:text-sm px-7 py-4 clip-slash-sm inline-flex items-center gap-3 shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition-transform hover:-translate-y-0.5"
               >
                 <GitFork className="w-4 h-4" />

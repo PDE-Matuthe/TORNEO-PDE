@@ -80,10 +80,16 @@ export function AnimatedStatsBar({
 
   return (
     <div ref={ref} className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-      {items.map((item) => (
+      {items.map((item, idx) => (
         <div
           key={item.label}
-          className="group bg-brand-surface-alt hover:bg-brand-cream border border-brand-border hover:border-brand-cream-bright p-6 sm:p-8 clip-slash transition-all duration-300 cursor-default shadow-xl"
+          style={{
+            transitionDelay: `${idx * 90}ms`,
+            transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          }}
+          className={`group pde-shimmer-card bg-brand-surface-alt hover:bg-brand-cream border border-brand-border hover:border-brand-cream-bright p-6 sm:p-8 clip-slash transition-all duration-500 hover:-translate-y-1 cursor-default shadow-xl ${
+            active ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-6 scale-95'
+          }`}
         >
           <div className="text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-brand-cream-muted group-hover:text-brand-bg transition-colors">
             {item.sublabel}

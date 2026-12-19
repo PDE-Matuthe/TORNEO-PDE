@@ -1,12 +1,5 @@
-import { getTorneoActivo } from '@/lib/queries/torneos'
-import { getPartidasBracket } from '@/lib/queries/partidas'
-import { BracketView } from '@/components/BracketView'
+import { redirect } from 'next/navigation'
 
-export const dynamic = 'force-dynamic'
-
-export default async function BracketPage() {
-  const torneo = await getTorneoActivo()
-  const partidas = torneo ? await getPartidasBracket(torneo.id) : []
-
-  return <BracketView partidas={partidas} torneoNombre={torneo?.nombre} />
+export default function BracketRedirectPage() {
+  redirect('/calendario?vista=bracket')
 }

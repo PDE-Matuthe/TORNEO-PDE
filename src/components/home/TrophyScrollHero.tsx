@@ -573,7 +573,7 @@ export function TrophyScrollHero({
 
             <div className="flex flex-wrap items-center gap-4 pt-1">
               <Link
-                href="/bracket"
+                href="/calendario?vista=bracket"
                 className="group bg-brand-cream hover:bg-brand-cream-bright text-brand-surface-alt font-black uppercase tracking-widest text-xs sm:text-sm px-7 py-4 clip-slash-sm inline-flex items-center gap-3 shadow-2xl transition-transform hover:-translate-y-0.5"
               >
                 <GitFork className="w-4 h-4" />

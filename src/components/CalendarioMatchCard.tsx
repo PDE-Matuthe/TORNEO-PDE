@@ -29,7 +29,7 @@ export function CalendarioMatchCard({ match, isPast = false }: CalendarioMatchCa
 
   if (isPast) {
     return (
-      <div className="relative bg-brand-surface border border-brand-border rounded-xl p-5 md:p-6 flex flex-col md:flex-row items-center justify-between gap-6 hover:border-brand-cream/60 transition-all">
+      <div className="group pde-shimmer-card relative bg-[#1b1213] border border-white/10 rounded-xl p-5 md:p-6 flex flex-col md:flex-row items-center justify-between gap-6 hover:border-brand-cream/60 hover:-translate-y-0.5 transition-all duration-300 shadow-lg">
         <div className="text-center md:text-left md:w-36 shrink-0 flex flex-col items-center md:items-start gap-2">
           <div>
             <div className="text-brand-cream-bright font-bold text-xs uppercase tracking-widest">
@@ -53,14 +53,14 @@ export function CalendarioMatchCard({ match, isPast = false }: CalendarioMatchCa
 
         <div className="flex-1 w-full flex items-center justify-center gap-4 md:gap-8">
           <div
-            className={`flex-1 flex items-center justify-end gap-3 text-right transition-all ${
+            className={`flex-1 flex items-center justify-end gap-3 text-right border-r-2 border-sky-400/50 pr-2.5 transition-all ${
               revealed && isRojoWinner ? 'opacity-40 grayscale' : ''
             }`}
           >
             <span className="hidden md:block text-lg lg:text-xl font-black italic uppercase tracking-tight text-brand-cream-bright">
               {azulNombre}
             </span>
-            <img src={azulLogo} alt={azulNombre} className="w-12 h-12 md:w-14 md:h-14 object-contain" />
+            <img src={azulLogo} alt={azulNombre} className="w-12 h-12 md:w-14 md:h-14 object-contain group-hover:scale-110 transition-transform duration-300" />
           </div>
 
           <div className="min-w-[115px] flex items-center justify-center">
@@ -73,7 +73,7 @@ export function CalendarioMatchCard({ match, isPast = false }: CalendarioMatchCa
                 Revelar
               </button>
             ) : (
-              <div className="text-3xl font-black italic tracking-widest flex gap-3 items-center">
+              <div className="text-3xl font-black italic tracking-widest flex gap-3 items-center animate-slash-in">
                 <span className={isAzulWinner ? 'text-brand-cream-bright' : 'text-brand-cream-muted/50'}>
                   {scoreAzul}
                 </span>
@@ -86,11 +86,11 @@ export function CalendarioMatchCard({ match, isPast = false }: CalendarioMatchCa
           </div>
 
           <div
-            className={`flex-1 flex items-center justify-start gap-3 text-left transition-all ${
+            className={`flex-1 flex items-center justify-start gap-3 text-left border-l-2 border-rose-500/50 pl-2.5 transition-all ${
               revealed && isAzulWinner ? 'opacity-40 grayscale' : ''
             }`}
           >
-            <img src={rojoLogo} alt={rojoNombre} className="w-12 h-12 md:w-14 md:h-14 object-contain" />
+            <img src={rojoLogo} alt={rojoNombre} className="w-12 h-12 md:w-14 md:h-14 object-contain group-hover:scale-110 transition-transform duration-300" />
             <span className="hidden md:block text-lg lg:text-xl font-black italic uppercase tracking-tight text-brand-cream-bright">
               {rojoNombre}
             </span>
@@ -112,17 +112,30 @@ export function CalendarioMatchCard({ match, isPast = false }: CalendarioMatchCa
 
   const cardInner = (
     <div
-      className={`relative bg-brand-surface border rounded-xl p-5 md:p-6 flex flex-col md:flex-row items-center justify-between gap-6 transition-all ${
+      className={`group pde-shimmer-card relative bg-[#1b1213] border rounded-xl overflow-hidden hover:-translate-y-0.5 transition-all duration-300 shadow-lg ${
         isLive
           ? 'border-brand-cream shadow-[0_0_25px_rgba(225,217,212,0.2)]'
-          : 'border-brand-border hover:border-brand-cream/60'
+          : 'border-white/10 hover:border-brand-cream/60'
       }`}
     >
       {isLive && (
-        <span className="absolute -top-3 right-4 bg-brand-cream text-brand-surface-alt text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full flex items-center gap-1.5 animate-pulse shadow">
-          <Radio className="w-3 h-3 text-brand-bg" /> EN VIVO — VER STREAM
-        </span>
+        <a
+          href={STREAM_CHANNEL_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="bg-brand-cream hover:bg-brand-cream-bright text-brand-surface-alt px-4 py-1.5 flex items-center justify-between text-[11px] font-black uppercase tracking-widest transition-colors"
+        >
+          <span className="inline-flex items-center gap-2">
+            <Radio className="w-3.5 h-3.5 text-brand-bg animate-pulse" />
+            <span>EN VIVO AHORA</span>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            VER STREAM <ChevronRight className="w-3.5 h-3.5" />
+          </span>
+        </a>
       )}
+
+      <div className="p-5 md:p-6 flex flex-col md:flex-row items-center justify-between gap-6">
 
       <div className="text-center md:text-left min-w-[110px]">
         {isLive ? (
@@ -146,17 +159,17 @@ export function CalendarioMatchCard({ match, isPast = false }: CalendarioMatchCa
       </div>
 
       <div className="flex-1 flex items-center justify-center gap-4 md:gap-8 w-full">
-        <div className="flex items-center gap-3 text-right justify-end flex-1">
+        <div className="flex items-center gap-3 text-right justify-end flex-1 border-r-2 border-sky-400/50 pr-2.5">
           <span className="text-base md:text-xl font-black text-brand-cream-bright italic uppercase tracking-tight">
             {azulNombre}
           </span>
-          <img src={azulLogo} alt={azulNombre} className="w-12 h-12 md:w-14 md:h-14 object-contain" />
+          <img src={azulLogo} alt={azulNombre} className="w-12 h-12 md:w-14 md:h-14 object-contain group-hover:scale-110 transition-transform duration-300" />
         </div>
 
         <span className="text-xl font-black text-brand-cream italic">VS</span>
 
-        <div className="flex items-center gap-3 text-left justify-start flex-1">
-          <img src={rojoLogo} alt={rojoNombre} className="w-12 h-12 md:w-14 md:h-14 object-contain" />
+        <div className="flex items-center gap-3 text-left justify-start flex-1 border-l-2 border-rose-500/50 pl-2.5">
+          <img src={rojoLogo} alt={rojoNombre} className="w-12 h-12 md:w-14 md:h-14 object-contain group-hover:scale-110 transition-transform duration-300" />
           <span className="text-base md:text-xl font-black text-brand-cream-bright italic uppercase tracking-tight">
             {rojoNombre}
           </span>
@@ -174,16 +187,9 @@ export function CalendarioMatchCard({ match, isPast = false }: CalendarioMatchCa
           Ficha
         </Link>
       </div>
+      </div>
     </div>
   )
-
-  if (isLive) {
-    return (
-      <a href={STREAM_CHANNEL_URL} target="_blank" rel="noreferrer" className="block">
-        {cardInner}
-      </a>
-    )
-  }
 
   return cardInner
 }

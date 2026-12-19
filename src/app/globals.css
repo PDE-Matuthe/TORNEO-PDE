@@ -66,11 +66,31 @@ body {
   color: transparent;
 }
 
+@keyframes pdeSlashDrift {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 40px 0, 0 0;
+  }
+}
+
 .bg-grid-pde {
   background-image:
-    linear-gradient(to right, rgba(225, 217, 212, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(225, 217, 212, 0.06) 1px, transparent 1px);
-  background-size: 44px 44px;
+    linear-gradient(
+      -45deg,
+      transparent 47%,
+      rgba(225, 217, 212, 0.055) 48%,
+      rgba(225, 217, 212, 0.055) 52%,
+      transparent 53%
+    ),
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(225, 217, 212, 0.07) 0%,
+      transparent 65%
+    );
+  background-size: 40px 40px, 100% 100%;
+  animation: pdeSlashDrift 18s linear infinite;
 }
 
 @keyframes marquee {
@@ -121,10 +141,57 @@ body {
   animation: slashIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.pde-shimmer-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.pde-shimmer-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%);
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(245, 240, 235, 0.14) 50%,
+    transparent 75%
+  );
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 20;
+}
+
+.pde-shimmer-card:hover::after {
+  transform: translateX(120%);
+}
+
+@keyframes glowLine {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scaleX(0.92);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scaleX(1);
+  }
+}
+
+.animate-glow-line {
+  animation: glowLine 4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
   .animate-float3d,
-  .animate-slash-in {
+  .animate-slash-in,
+  .animate-glow-line,
+  .bg-grid-pde {
     animation: none !important;
+  }
+
+  .pde-shimmer-card::after {
+    display: none;
   }
 }

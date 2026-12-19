@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:local:reset": "node -e \"const fs=require('fs');if(fs.existsSync('data/local-db.json'))fs.unlinkSync('data/local-db.json');console.log('Local DB reseteada')\""
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

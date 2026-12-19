@@ -1,5 +1,6 @@
 import { revalidatePath } from 'next/cache'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
+import { isAdminUser } from '@/lib/local-db/auth-constants'
 
 export async function requireAdmin() {
   const supabase = await createSupabaseServerClient()
@@ -16,16 +17,18 @@ export async function requireAdmin() {
     throw new Error('No autorizado. Inicia sesión como administrador.')
   }
 
+  if (!isAdminUser(user)) {
+    throw new Error('No autorizado. Se requieren permisos de administrador.')
+  }
+
   return { supabase, user }
 }
 
 export function revalidateTorneoPages(torneoId?: string) {
   revalidatePath('/')
   revalidatePath('/calendario')
-  revalidatePath('/bracket')
   revalidatePath('/equipos')
   revalidatePath('/mvp')
-  revalidatePath('/torneos-anteriores')
   revalidatePath('/admin')
   revalidatePath('/admin/torneos')
   revalidatePath('/admin/partidas')
@@ -33,10 +36,6 @@ export function revalidateTorneoPages(torneoId?: string) {
   revalidatePath('/admin/jugadores')
 
   if (torneoId) {
-    revalidatePath(`/torneo/${torneoId}/calendario`)
-    revalidatePath(`/torneo/${torneoId}/bracket`)
-    revalidatePath(`/torneo/${torneoId}/equipos`)
-    revalidatePath(`/torneo/${torneoId}/mvp`)
     revalidatePath(`/admin/torneos/${torneoId}`)
   }
 }

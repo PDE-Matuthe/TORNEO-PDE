@@ -38,3 +38,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local test database & local uploads
+/data/local-db.json
+/public/uploads/
