@@ -1,0 +1,169 @@
+import { createSupabaseServerClient } from '@/lib/supabase/server'
+import { getTorneoActivo } from '@/lib/queries/torneos'
+import { MAX_EQUIPOS_TORNEO } from '@/lib/inscripciones-constants'
+import { InscripcionAdminActions } from './InscripcionAdminActions'
+
+export const dynamic = 'force-dynamic'
+
+interface InscripcionRow {
+  id: string
+  nombre_equipo: string
+  siglas: string
+  contacto_discord: string | null
+  estado: 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
+  notas_admin: string | null
+  created_at: string
+  inscripcion_jugadores: Array<{
+    id: string
+    nombre_invocador: string
+    rol_juego: string
+    tipo_rol: 'TITULAR' | 'SUPLENTE'
+    orden: number
+  }>
+}
+
+export default async function AdminInscripcionesPage() {
+  const supabase = await createSupabaseServerClient()
+  const torneo = await getTorneoActivo()
+
+  if (!supabase || !torneo) {
+    return (
+      <div className="p-6 text-sm text-brand-cream-muted">
+        Configura Supabase y activa un torneo para revisar inscripciones.
+      </div>
+    )
+  }
+
+  const { data } = await supabase
+    .from('inscripciones')
+    .select('*, inscripcion_jugadores(*)')
+    .eq('torneo_id', torneo.id)
+    .order('created_at', { ascending: false })
+
+  const inscripciones = (data ?? []) as InscripcionRow[]
+  const pendientes = inscripciones.filter((i) => i.estado === 'PENDIENTE').length
+  const aprobados = inscripciones.filter((i) => i.estado === 'APROBADO').length
+
+  return (
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-brand-border pb-4">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-brand-cream-muted">
+            {torneo.nombre}
+          </p>
+          <h1 className="font-display text-3xl uppercase text-brand-cream-bright">
+            Inscripciones de Equipos
+          </h1>
+        </div>
+        <div className="flex items-center gap-3 font-mono text-xs uppercase">
+          <span className="px-3 py-1 bg-amber-950/60 border border-amber-500/40 text-amber-200">
+            Pendientes: {pendientes}
+          </span>
+          <span className="px-3 py-1 bg-emerald-950/60 border border-emerald-500/40 text-emerald-200">
+            Aprobados: {aprobados} / {MAX_EQUIPOS_TORNEO}
+          </span>
+        </div>
+      </header>
+
+      {inscripciones.length === 0 ? (
+        <div className="bg-brand-surface-alt/60 border border-brand-border p-8 text-center text-sm text-brand-cream-muted">
+          Todavía no hay inscripciones enviadas para este torneo.
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {inscripciones.map((insc) => {
+            const jugadores = [...(insc.inscripcion_jugadores ?? [])].sort(
+              (a, b) => a.orden - b.orden
+            )
+            const titulares = jugadores.filter((j) => j.tipo_rol === 'TITULAR')
+            const suplentes = jugadores.filter((j) => j.tipo_rol === 'SUPLENTE')
+
+            return (
+              <div
+                key={insc.id}
+                className="bg-brand-surface-alt/70 border border-brand-border p-5 space-y-4"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-display text-2xl uppercase text-brand-cream-bright">
+                        {insc.nombre_equipo}
+                      </span>
+                      <span className="px-2 py-0.5 text-[11px] font-mono bg-brand-obsidian border border-brand-border text-brand-cream">
+                        {insc.siglas}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 text-[10px] font-mono uppercase ${
+                          insc.estado === 'APROBADO'
+                            ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40'
+                            : insc.estado === 'RECHAZADO'
+                              ? 'bg-rose-950 text-rose-300 border border-rose-500/40'
+                              : 'bg-amber-950 text-amber-300 border border-amber-500/40'
+                        }`}
+                      >
+                        {insc.estado}
+                      </span>
+                    </div>
+                    {insc.contacto_discord && (
+                      <p className="text-xs font-mono text-brand-cream-muted">
+                        Discord: {insc.contacto_discord}
+                      </p>
+                    )}
+                    {insc.notas_admin && (
+                      <p className="text-xs text-rose-300">
+                        Nota: {insc.notas_admin}
+                      </p>
+                    )}
+                  </div>
+
+                  <InscripcionAdminActions
+                    inscripcionId={insc.id}
+                    estado={insc.estado}
+                  />
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-4 pt-3 border-t border-brand-border/60 text-xs">
+                  <div>
+                    <div className="font-mono uppercase text-[10px] text-brand-cream-muted mb-2">
+                      Titulares ({titulares.length})
+                    </div>
+                    <ul className="space-y-1">
+                      {titulares.map((j) => (
+                        <li key={j.id} className="flex items-center gap-2 text-brand-cream">
+                          <span className="w-16 font-mono text-[10px] text-brand-cream-muted">
+                            {j.rol_juego}
+                          </span>
+                          <span>{j.nombre_invocador}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <div className="font-mono uppercase text-[10px] text-brand-cream-muted mb-2">
+                      Suplentes ({suplentes.length})
+                    </div>
+                    {suplentes.length === 0 ? (
+                      <p className="text-brand-cream-muted italic">Sin suplentes</p>
+                    ) : (
+                      <ul className="space-y-1">
+                        {suplentes.map((j) => (
+                          <li key={j.id} className="flex items-center gap-2 text-brand-cream">
+                            <span className="w-16 font-mono text-[10px] text-brand-cream-muted">
+                              {j.rol_juego}
+                            </span>
+                            <span>{j.nombre_invocador}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}

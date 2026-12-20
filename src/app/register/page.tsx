@@ -1,4 +1,5 @@
 import { isDatabaseConfigured } from '@/lib/env'
+import { getAuthTournamentTelemetry } from '@/lib/queries/auth-telemetry'
 import { SetupNotice } from '@/components/SetupNotice'
 import { AuthSplitShell } from '@/components/auth/AuthSplitShell'
 import { RegisterForm } from './RegisterForm'
@@ -10,15 +11,19 @@ export default async function RegisterPage({
 }: {
   searchParams: Promise<{ redirectTo?: string }>
 }) {
-  const { redirectTo } = await searchParams
+  const [{ redirectTo }, telemetry] = await Promise.all([
+    searchParams,
+    getAuthTournamentTelemetry(),
+  ])
   const configured = isDatabaseConfigured()
 
   return (
     <AuthSplitShell
       mode="register"
-      title="Crear Cuenta"
-      subtitle="Registrate para inscribir tu equipo y votar en el Pick’em."
+      title="Forjar Cuenta"
+      subtitle="Emití tu credencial oficial de Capitán para anotar tu escuadra en los 32 cupos."
       redirectTo={redirectTo}
+      telemetry={telemetry}
     >
       {!configured && <SetupNotice />}
       <RegisterForm redirectTo={redirectTo || ''} />

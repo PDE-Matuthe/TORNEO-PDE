@@ -45,9 +45,8 @@ export default async function AdminTorneosPage({
         {torneos.map((t) => (
           <div
             key={t.id}
-            className={`bg-brand-surface border rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 ${
-              t.activo ? 'border-brand-cream' : 'border-brand-border'
-            }`}
+            className={`bg-brand-surface border rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 ${t.activo ? 'border-brand-cream' : 'border-brand-border'
+              }`}
           >
             <div>
               <div className="flex items-center gap-2.5">
@@ -64,7 +63,7 @@ export default async function AdminTorneosPage({
                 </span>
               </div>
               <p className="text-xs text-brand-cream-muted mt-1">
-                {t.equipo_count} / 16 equipos inscritos
+                {t.equipo_count} / 32 equipos inscritos
                 {t.fecha_inicio ? ` · Inicio: ${t.fecha_inicio}` : ''}
               </p>
             </div>

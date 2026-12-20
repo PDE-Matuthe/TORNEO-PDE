@@ -1,5 +1,6 @@
 import { isDatabaseConfigured, isLocalDbEnabled } from '@/lib/env'
 import { getLocalAdminCredentials } from '@/lib/local-db/auth-constants'
+import { getAuthTournamentTelemetry } from '@/lib/queries/auth-telemetry'
 import { SetupNotice } from '@/components/SetupNotice'
 import { AuthSplitShell } from '@/components/auth/AuthSplitShell'
 import { LoginForm } from './LoginForm'
@@ -11,7 +12,10 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ redirectTo?: string }>
 }) {
-  const { redirectTo } = await searchParams
+  const [{ redirectTo }, telemetry] = await Promise.all([
+    searchParams,
+    getAuthTournamentTelemetry(),
+  ])
   const configured = isDatabaseConfigured()
   const localMode = isLocalDbEnabled()
   const localCreds = localMode ? getLocalAdminCredentials() : null
@@ -20,15 +24,16 @@ export default async function LoginPage({
     <AuthSplitShell
       mode="login"
       title="Iniciar Sesión"
-      subtitle="Accedé como capitán, jugador o administrador del torneo."
+      subtitle="Identificate para gestionar tu equipo, inscripción o panel administrativo."
       redirectTo={redirectTo}
+      telemetry={telemetry}
     >
       {!configured && <SetupNotice />}
 
       <LoginForm redirectTo={redirectTo || ''} />
 
       {localMode && localCreds && (
-        <div className="rounded-lg bg-[#120b0c] border border-white/10 p-3 text-[11px] text-brand-cream-muted space-y-1">
+        <div className="rounded-lg bg-black/55 border border-white/10 p-3 text-[11px] text-brand-cream-muted space-y-1">
           <div className="font-mono font-bold uppercase tracking-wider text-amber-300">
             Admin Local de Prueba
           </div>

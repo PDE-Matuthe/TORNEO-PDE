@@ -429,7 +429,7 @@ export function TrophyScrollHero({
   const marqueeItems = [
     'PUNILLA DEERS ESPORTS',
     'OCTAVOS DE FINAL BO1',
-    '16 EQUIPOS',
+    '32 EQUIPOS',
     'LA COPA DEL CIERVO',
     'STREAM EN VIVO',
     'RANKING MVP OFICIAL',

@@ -40,6 +40,7 @@ export function Navbar({ user = null }: { user?: NavbarUser | null }) {
     { href: '/', label: 'Inicio' },
     { href: '/calendario', label: 'Calendario' },
     { href: '/equipos', label: 'Equipos' },
+    { href: '/inscripcion', label: 'Inscripción' },
   ]
 
   return (

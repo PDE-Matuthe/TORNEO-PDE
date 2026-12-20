@@ -219,7 +219,7 @@ export function HeroArena3D({
   const marqueeItems = [
     'PUNILLA DEERS ESPORTS',
     'OCTAVOS DE FINAL BO1',
-    '16 EQUIPOS',
+    '32 EQUIPOS',
     'UN SOLO CAMPEÓN',
     'STREAM EN VIVO',
     'RANKING MVP OFICIAL',
@@ -305,7 +305,7 @@ export function HeroArena3D({
             <div className="pt-4 border-t border-brand-cream/20 flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] font-mono uppercase tracking-widest text-brand-cream-muted">
               <span>FORMATO: BO1 ELIMINACIÓN</span>
               <span className="text-brand-border">•</span>
-              <span>LLAVE: 16 EQUIPOS</span>
+              <span>LLAVE: 32 EQUIPOS</span>
               {proximaPartida && (
                 <>
                   <span className="text-brand-border">•</span>
@@ -328,9 +328,8 @@ export function HeroArena3D({
               style={{ perspective: '1200px' }}
             >
               <div
-                className={`relative w-full h-full transition-transform ${
-                  tilt.active ? 'duration-75 ease-out' : 'duration-700 ease-out animate-float3d'
-                }`}
+                className={`relative w-full h-full transition-transform ${tilt.active ? 'duration-75 ease-out' : 'duration-700 ease-out animate-float3d'
+                  }`}
                 style={{
                   transformStyle: 'preserve-3d',
                   transform: tilt.active

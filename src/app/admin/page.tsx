@@ -72,7 +72,7 @@ export default async function AdminDashboardPage() {
               Gestión de Torneos
             </h2>
             <p className="text-sm text-brand-cream-muted mt-1">
-              Crear ediciones, activar torneo principal, inscribir los 16 equipos y generar
+              Crear ediciones, activar torneo principal, inscribir los 32 equipos y generar
               llaves de Octavos Bo1 automáticamente.
             </p>
           </div>

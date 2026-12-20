@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
   Calendar,
+  ClipboardList,
   ExternalLink,
   LayoutDashboard,
   LogOut,
@@ -19,6 +20,7 @@ export function AdminSidebar() {
   const items = [
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
     { href: '/admin/torneos', label: 'Torneos', icon: Trophy, exact: false },
+    { href: '/admin/inscripciones', label: 'Inscripciones', icon: ClipboardList, exact: false },
     { href: '/admin/equipos', label: 'Equipos', icon: Shield, exact: false },
     { href: '/admin/jugadores', label: 'Jugadores', icon: UserCheck, exact: false },
     { href: '/admin/partidas', label: 'Partidas', icon: Calendar, exact: false },

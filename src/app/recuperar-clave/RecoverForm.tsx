@@ -1,33 +1,71 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState } from 'react'
-import { ArrowLeft, CheckCircle2, Mail, Send } from 'lucide-react'
+import { useActionState, useEffect, useState } from 'react'
+import { ArrowLeft, CheckCircle2, Mail, Send, ShieldAlert } from 'lucide-react'
 import { recoverPasswordAction, type AuthActionState } from '@/actions/auth'
+import { useAuthPortal } from '@/components/auth/AuthPortalContext'
 
 const initialState: AuthActionState = {}
 
 export function RecoverForm() {
   const [state, formAction, pending] = useActionState(recoverPasswordAction, initialState)
+  const [emailVal, setEmailVal] = useState('')
+
+  const {
+    focusedField,
+    setEmail,
+    setFocusedField,
+    setProgress,
+    setSteps,
+    setStatus,
+  } = useAuthPortal()
+
+  const emailValid = emailVal.trim().includes('@') && emailVal.trim().includes('.')
+
+  useEffect(() => {
+    setProgress(emailValid ? 1 : emailVal.length > 0 ? 0.45 : 0)
+    setSteps([
+      {
+        code: '01',
+        label: 'CORREO DE RESCATE',
+        done: emailValid,
+        active: focusedField === 'email',
+      },
+    ])
+  }, [emailVal, emailValid, focusedField, setProgress, setSteps])
+
+  useEffect(() => {
+    if (pending) {
+      setStatus('submitting')
+    } else if (state.error) {
+      setStatus('error')
+    } else if (state.success) {
+      setStatus('success')
+    } else {
+      setStatus('idle')
+    }
+  }, [pending, state.error, state.success, setStatus])
 
   return (
     <form action={formAction} className="space-y-4">
       {state.error && (
-        <div className="p-3 rounded-lg bg-rose-950/50 border border-rose-500/50 text-rose-200 text-xs font-medium">
-          {state.error}
+        <div className="p-3 rounded bg-rose-950/70 border border-rose-500/60 text-rose-100 text-xs font-medium flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
+          <span>{state.error}</span>
         </div>
       )}
 
       {state.success && (
-        <div className="p-3.5 rounded-lg bg-emerald-950/50 border border-emerald-500/50 text-emerald-200 text-xs font-medium flex items-start gap-2.5">
-          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+        <div className="p-3.5 rounded bg-emerald-950/70 border border-emerald-500/60 text-emerald-100 text-xs font-medium flex items-start gap-2.5">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
           <span>{state.success}</span>
         </div>
       )}
 
       <div>
-        <label className="block text-[11px] font-mono font-bold uppercase tracking-widest text-brand-cream-muted mb-1.5">
-          Correo de tu cuenta
+        <label className="block text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-brand-cream-muted mb-1.5">
+          [01] Correo de tu cuenta
         </label>
         <div className="relative">
           <Mail className="w-4 h-4 text-brand-cream-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -36,8 +74,15 @@ export function RecoverForm() {
             name="email"
             autoComplete="email"
             required
-            placeholder="invocador@ejemplo.com"
-            className="w-full bg-[#120b0c] border border-white/15 rounded-lg pl-10 pr-4 py-2.5 text-sm text-brand-cream-bright placeholder:text-brand-cream-muted/40 focus:outline-none focus:border-brand-cream transition-colors"
+            value={emailVal}
+            onFocus={() => setFocusedField('email')}
+            onBlur={() => setFocusedField(null)}
+            onChange={(e) => {
+              setEmailVal(e.target.value)
+              setEmail(e.target.value)
+            }}
+            placeholder="capitan@escuadra.com"
+            className="w-full bg-black/55 border border-white/15 focus:border-brand-cream focus:shadow-[0_0_18px_rgba(225,217,212,0.16)] rounded pl-10 pr-4 py-2.5 text-sm text-brand-cream-bright placeholder:text-brand-cream-muted/35 focus:outline-none transition-all"
           />
         </div>
       </div>
@@ -45,16 +90,16 @@ export function RecoverForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full pde-shimmer-card bg-brand-cream hover:bg-brand-cream-bright disabled:opacity-50 text-brand-surface-alt font-black uppercase tracking-widest text-xs sm:text-sm py-3.5 clip-slash-sm inline-flex items-center justify-center gap-2 transition-all shadow-lg"
+        className="w-full pde-shimmer-card bg-brand-cream hover:bg-brand-cream-bright disabled:opacity-50 text-brand-surface-alt font-black uppercase tracking-[0.2em] text-xs sm:text-sm py-3.5 clip-slash-sm inline-flex items-center justify-center gap-2 transition-all shadow-lg"
       >
         <Send className="w-4 h-4" />
-        <span>{pending ? 'Enviando...' : 'Enviar Enlace de Recuperación'}</span>
+        <span>{pending ? 'ENVIANDO LLAVE...' : 'ENVIAR ENLACE DE RESCATE'}</span>
       </button>
 
       <div className="pt-2 text-center border-t border-white/10">
         <Link
           href="/login"
-          className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-cream-muted hover:text-brand-cream-bright transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-brand-cream-muted hover:text-brand-cream-bright transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Volver a Iniciar Sesión</span>

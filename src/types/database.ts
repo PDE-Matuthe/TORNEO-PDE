@@ -348,6 +348,101 @@ export type Database = {
           },
         ]
       }
+      inscripciones: {
+        Row: {
+          id: string
+          torneo_id: string
+          capitan_user_id: string
+          nombre_equipo: string
+          siglas: string
+          logo_url: string | null
+          contacto_discord: string | null
+          estado: 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
+          notas_admin: string | null
+          equipo_id: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          torneo_id: string
+          capitan_user_id: string
+          nombre_equipo: string
+          siglas: string
+          logo_url?: string | null
+          contacto_discord?: string | null
+          estado?: 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
+          notas_admin?: string | null
+          equipo_id?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          torneo_id?: string
+          capitan_user_id?: string
+          nombre_equipo?: string
+          siglas?: string
+          logo_url?: string | null
+          contacto_discord?: string | null
+          estado?: 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
+          notas_admin?: string | null
+          equipo_id?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'inscripciones_torneo_id_fkey'
+            columns: ['torneo_id']
+            isOneToOne: false
+            referencedRelation: 'torneos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'inscripciones_equipo_id_fkey'
+            columns: ['equipo_id']
+            isOneToOne: false
+            referencedRelation: 'equipos'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      inscripcion_jugadores: {
+        Row: {
+          id: string
+          inscripcion_id: string
+          nombre_invocador: string
+          rol_juego: 'TOP' | 'JUNGLE' | 'MID' | 'ADC' | 'SUPPORT' | 'FILL'
+          tipo_rol: 'TITULAR' | 'SUPLENTE'
+          orden: number
+        }
+        Insert: {
+          id?: string
+          inscripcion_id: string
+          nombre_invocador: string
+          rol_juego?: 'TOP' | 'JUNGLE' | 'MID' | 'ADC' | 'SUPPORT' | 'FILL'
+          tipo_rol: 'TITULAR' | 'SUPLENTE'
+          orden?: number
+        }
+        Update: {
+          id?: string
+          inscripcion_id?: string
+          nombre_invocador?: string
+          rol_juego?: 'TOP' | 'JUNGLE' | 'MID' | 'ADC' | 'SUPPORT' | 'FILL'
+          tipo_rol?: 'TITULAR' | 'SUPLENTE'
+          orden?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'inscripcion_jugadores_inscripcion_id_fkey'
+            columns: ['inscripcion_id']
+            isOneToOne: false
+            referencedRelation: 'inscripciones'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
