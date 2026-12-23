@@ -1,4 +1,5 @@
 import type {
+  Database,
   Equipo,
   Estadistica,
   Jugador,
@@ -7,6 +8,9 @@ import type {
   RolJuego,
   Torneo,
 } from '@/types/database'
+
+export type InscripcionRow = Database['public']['Tables']['inscripciones']['Row']
+export type InscripcionJugadorRow = Database['public']['Tables']['inscripcion_jugadores']['Row']
 
 export interface TorneoEquipoRow {
   torneo_id: string
@@ -20,6 +24,7 @@ export interface LocalUserRow {
   password: string
   nombre: string
   riot_id: string | null
+  avatar_url?: string | null
   rol: 'ADMIN' | 'USER'
   created_at: string
 }
@@ -32,6 +37,8 @@ export interface LocalDbSchema {
   partidas: Partida[]
   estadisticas: Estadistica[]
   predicciones: Prediccion[]
+  inscripciones: InscripcionRow[]
+  inscripcion_jugadores: InscripcionJugadorRow[]
   usuarios_locales: LocalUserRow[]
 }
 
@@ -194,7 +201,7 @@ export function createSeedData(): LocalDbSchema {
       fecha_fin: null,
       estado: 'EN_CURSO',
       activo: true,
-      precio_inscripcion: 0,
+      precio_inscripcion: 15000,
       inscripciones_abiertas: true,
       created_at: addMs(now, -10 * DAY),
     },
@@ -586,6 +593,8 @@ export function createSeedData(): LocalDbSchema {
     partidas,
     estadisticas,
     predicciones,
+    inscripciones: [],
+    inscripcion_jugadores: [],
     usuarios_locales: [],
   }
 }

@@ -9,6 +9,7 @@ interface InscripcionRow {
   id: string
   nombre_equipo: string
   siglas: string
+  logo_url: string | null
   pais_provincia: string | null
   capitan_nombre: string | null
   contacto_discord: string | null
@@ -100,45 +101,68 @@ export default async function AdminInscripcionesPage() {
                 className="bg-brand-surface-alt/70 border border-brand-border p-5 space-y-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-display text-2xl uppercase text-brand-cream-bright">
-                        {insc.nombre_equipo}
-                      </span>
-                      <span className="px-2 py-0.5 text-[11px] font-mono bg-brand-obsidian border border-brand-border text-brand-cream">
+                  <div className="flex items-start gap-4">
+                    {insc.logo_url ? (
+                      <img
+                        src={insc.logo_url}
+                        alt={`Logo ${insc.nombre_equipo}`}
+                        className="w-14 h-14 rounded-lg object-cover border border-brand-cream/30 bg-black/50 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-14 h-14 rounded-lg border border-brand-border bg-brand-obsidian flex items-center justify-center font-mono text-xs font-black text-brand-cream-muted shrink-0">
                         {insc.siglas}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 text-[10px] font-mono uppercase ${
-                          insc.estado === 'APROBADO'
-                            ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40'
-                            : insc.estado === 'RECHAZADO'
-                              ? 'bg-rose-950 text-rose-300 border border-rose-500/40'
-                              : insc.estado === 'PENDIENTE_PAGO'
-                                ? 'bg-sky-950 text-sky-300 border border-sky-500/40'
-                                : 'bg-amber-950 text-amber-300 border border-amber-500/40'
-                        }`}
-                      >
-                        {insc.estado === 'PENDIENTE_PAGO' ? 'PEND. PAGO' : insc.estado}
-                      </span>
-                      {insc.mp_payment_id && (
-                        <span className="px-2 py-0.5 text-[10px] font-mono bg-emerald-950/60 border border-emerald-500/30 text-emerald-200">
-                          MP #{insc.mp_payment_id}
-                          {insc.monto_pago ? ` · ${formatARS(Number(insc.monto_pago))}` : ''}
+                      </div>
+                    )}
+
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="font-display text-2xl uppercase text-brand-cream-bright">
+                          {insc.nombre_equipo}
                         </span>
+                        <span className="px-2 py-0.5 text-[11px] font-mono bg-brand-obsidian border border-brand-border text-brand-cream">
+                          {insc.siglas}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 text-[10px] font-mono uppercase ${
+                            insc.estado === 'APROBADO'
+                              ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40'
+                              : insc.estado === 'RECHAZADO'
+                                ? 'bg-rose-950 text-rose-300 border border-rose-500/40'
+                                : insc.estado === 'PENDIENTE_PAGO'
+                                  ? 'bg-sky-950 text-sky-300 border border-sky-500/40'
+                                  : insc.pagado_at || insc.mp_payment_id
+                                    ? 'bg-emerald-950/70 text-emerald-200 border border-emerald-400/50'
+                                    : 'bg-amber-950 text-amber-300 border border-amber-500/40'
+                          }`}
+                        >
+                          {insc.estado === 'PENDIENTE_PAGO'
+                            ? 'PEND. PAGO'
+                            : insc.estado === 'PENDIENTE' &&
+                                (insc.pagado_at || insc.mp_payment_id)
+                              ? 'PAGO APROBADO · ESPERANDO DECISIÓN ADMIN'
+                              : insc.estado === 'PENDIENTE'
+                                ? 'PENDIENTE (SIN PAGO MP)'
+                                : insc.estado}
+                        </span>
+                        {insc.mp_payment_id && (
+                          <span className="px-2 py-0.5 text-[10px] font-mono bg-emerald-950/60 border border-emerald-500/30 text-emerald-200">
+                            MP #{insc.mp_payment_id}
+                            {insc.monto_pago ? ` · ${formatARS(Number(insc.monto_pago))}` : ''}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono text-brand-cream-muted">
+                        {insc.pais_provincia && <span>{insc.pais_provincia}</span>}
+                        {insc.capitan_nombre && <span>Cap: {insc.capitan_nombre}</span>}
+                        {insc.contacto_discord && <span>Discord: {insc.contacto_discord}</span>}
+                        {insc.contacto_adicional && <span>Contacto: {insc.contacto_adicional}</span>}
+                      </div>
+
+                      {insc.notas_admin && (
+                        <p className="text-xs text-rose-300">Nota: {insc.notas_admin}</p>
                       )}
                     </div>
-
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono text-brand-cream-muted">
-                      {insc.pais_provincia && <span>{insc.pais_provincia}</span>}
-                      {insc.capitan_nombre && <span>Cap: {insc.capitan_nombre}</span>}
-                      {insc.contacto_discord && <span>Discord: {insc.contacto_discord}</span>}
-                      {insc.contacto_adicional && <span>Contacto: {insc.contacto_adicional}</span>}
-                    </div>
-
-                    {insc.notas_admin && (
-                      <p className="text-xs text-rose-300">Nota: {insc.notas_admin}</p>
-                    )}
                   </div>
 
                   <InscripcionAdminActions

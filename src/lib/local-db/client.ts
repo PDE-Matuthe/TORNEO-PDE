@@ -126,6 +126,40 @@ function projectRow(
     }
   }
 
+  if (table === 'inscripciones' && cleaned.includes('inscripcion_jugadores(')) {
+    const relMatch = cleaned.match(/inscripcion_jugadores\(([^)]*)\)/)
+    const relCols = relMatch ? relMatch[1].trim() : '*'
+    const relRows = db.inscripcion_jugadores.filter((j) => j.inscripcion_id === row.id)
+    const projectedRel =
+      !relCols || relCols === '*'
+        ? relRows.map((j) => ({ ...j }))
+        : relRows.map((j) =>
+            pickFields(
+              j as unknown as RowRecord,
+              relCols
+                .split(',')
+                .map((c) => c.trim())
+                .filter(Boolean)
+            )
+          )
+
+    const outerCols = cleaned
+      .replace(/,?\s*inscripcion_jugadores\([^)]*\)\s*,?/g, ',')
+      .split(',')
+      .map((c) => c.trim())
+      .filter(Boolean)
+
+    const base =
+      outerCols.length === 0 || outerCols.includes('*')
+        ? { ...row }
+        : pickFields(row, outerCols)
+
+    return {
+      ...base,
+      inscripcion_jugadores: projectedRel,
+    }
+  }
+
   // Lista plana de columnas separadas por coma
   if (!cleaned.includes('(') && !cleaned.includes(':')) {
     const cols = cleaned
@@ -151,6 +185,9 @@ function applyInsertDefaults(table: TableName, input: RowRecord): RowRecord {
         fecha_fin: input.fecha_fin ?? null,
         estado: input.estado ?? 'PROXIMO',
         activo: Boolean(input.activo ?? false),
+        precio_inscripcion: Number(input.precio_inscripcion ?? 0),
+        inscripciones_abiertas:
+          input.inscripciones_abiertas === undefined ? true : Boolean(input.inscripciones_abiertas),
         created_at: input.created_at ?? nowIso,
       }
     case 'equipos':
@@ -174,6 +211,7 @@ function applyInsertDefaults(table: TableName, input: RowRecord): RowRecord {
         puuid: input.puuid ?? null,
         rol_juego: input.rol_juego ?? null,
         tipo_rol: input.tipo_rol ?? 'TITULAR',
+        rango_actual: input.rango_actual ?? null,
         equipo_id: input.equipo_id ?? null,
         created_at: input.created_at ?? nowIso,
       }
@@ -220,6 +258,45 @@ function applyInsertDefaults(table: TableName, input: RowRecord): RowRecord {
         created_at: input.created_at ?? nowIso,
         updated_at: input.updated_at ?? nowIso,
       }
+    case 'inscripciones':
+      return {
+        id: input.id ?? crypto.randomUUID(),
+        torneo_id: input.torneo_id,
+        capitan_user_id: input.capitan_user_id,
+        nombre_equipo: input.nombre_equipo ?? '',
+        siglas: input.siglas ?? '',
+        logo_url: input.logo_url ?? null,
+        pais_provincia: input.pais_provincia ?? null,
+        capitan_nombre: input.capitan_nombre ?? null,
+        contacto_discord: input.contacto_discord ?? null,
+        contacto_adicional: input.contacto_adicional ?? null,
+        metodo_pago: input.metodo_pago ?? 'MERCADO_PAGO',
+        monto_pago:
+          input.monto_pago === null || input.monto_pago === undefined
+            ? null
+            : Number(input.monto_pago),
+        mp_preference_id: input.mp_preference_id ?? null,
+        mp_payment_id: input.mp_payment_id ?? null,
+        mp_init_point: input.mp_init_point ?? null,
+        mp_qr_data: input.mp_qr_data ?? null,
+        pagado_at: input.pagado_at ?? null,
+        estado: input.estado ?? 'PENDIENTE',
+        notas_admin: input.notas_admin ?? null,
+        equipo_id: input.equipo_id ?? null,
+        created_at: input.created_at ?? nowIso,
+        updated_at: input.updated_at ?? nowIso,
+      }
+    case 'inscripcion_jugadores':
+      return {
+        id: input.id ?? crypto.randomUUID(),
+        inscripcion_id: input.inscripcion_id,
+        nombre_invocador: input.nombre_invocador ?? '',
+        riot_id_normalizado: input.riot_id_normalizado ?? null,
+        rol_juego: input.rol_juego ?? 'FILL',
+        tipo_rol: input.tipo_rol ?? 'TITULAR',
+        rango_actual: input.rango_actual ?? null,
+        orden: Number(input.orden ?? 1),
+      }
   }
 }
 
@@ -258,6 +335,18 @@ function validateUniqueConstraint(
     }
   }
 
+  if (table === 'inscripciones') {
+    const dup = existingRows.find(
+      (r) =>
+        r !== ignoreRow &&
+        r.torneo_id === candidate.torneo_id &&
+        r.capitan_user_id === candidate.capitan_user_id
+    )
+    if (dup) {
+      return `duplicate key value violates unique constraint "uq_inscripcion_torneo_capitan"`
+    }
+  }
+
   return null
 }
 
@@ -268,10 +357,17 @@ function cascadeDelete(table: TableName, deletedRows: RowRecord[], db: LocalDbSc
     const removedPartidaIds = new Set(
       db.partidas.filter((p) => deletedIds.has(p.torneo_id)).map((p) => p.id)
     )
+    const removedInscIds = new Set(
+      db.inscripciones.filter((i) => deletedIds.has(i.torneo_id)).map((i) => i.id)
+    )
     db.torneo_equipos = db.torneo_equipos.filter((te) => !deletedIds.has(te.torneo_id))
     db.partidas = db.partidas.filter((p) => !deletedIds.has(p.torneo_id))
     db.estadisticas = db.estadisticas.filter((e) => !removedPartidaIds.has(e.partida_id))
     db.predicciones = db.predicciones.filter((pr) => !deletedIds.has(pr.torneo_id))
+    db.inscripciones = db.inscripciones.filter((i) => !deletedIds.has(i.torneo_id))
+    db.inscripcion_jugadores = db.inscripcion_jugadores.filter(
+      (j) => !removedInscIds.has(j.inscripcion_id)
+    )
   } else if (table === 'equipos') {
     db.torneo_equipos = db.torneo_equipos.filter((te) => !deletedIds.has(te.equipo_id))
     db.jugadores = db.jugadores.map((j) =>
@@ -289,11 +385,18 @@ function cascadeDelete(table: TableName, deletedRows: RowRecord[], db: LocalDbSc
       e.equipo_id && deletedIds.has(e.equipo_id) ? { ...e, equipo_id: null } : e
     )
     db.predicciones = db.predicciones.filter((pr) => !deletedIds.has(pr.equipo_elegido_id))
+    db.inscripciones = db.inscripciones.map((i) =>
+      i.equipo_id && deletedIds.has(i.equipo_id) ? { ...i, equipo_id: null } : i
+    )
   } else if (table === 'jugadores') {
     db.estadisticas = db.estadisticas.filter((e) => !deletedIds.has(e.jugador_id))
   } else if (table === 'partidas') {
     db.estadisticas = db.estadisticas.filter((e) => !deletedIds.has(e.partida_id))
     db.predicciones = db.predicciones.filter((pr) => !deletedIds.has(pr.partida_id))
+  } else if (table === 'inscripciones') {
+    db.inscripcion_jugadores = db.inscripcion_jugadores.filter(
+      (j) => !deletedIds.has(j.inscripcion_id)
+    )
   }
 }
 
@@ -358,6 +461,16 @@ class LocalQueryBuilder implements PromiseLike<QueryResult<unknown>> {
 
   is(column: string, value: null | boolean): this {
     this.filters.push((row) => (value === null ? row[column] === null || row[column] === undefined : row[column] === value))
+    return this
+  }
+
+  ilike(column: string, pattern: string): this {
+    const escaped = pattern
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/%/g, '.*')
+      .replace(/_/g, '.')
+    const regex = new RegExp(`^${escaped}$`, 'i')
+    this.filters.push((row) => regex.test(String(row[column] ?? '')))
     return this
   }
 
@@ -753,6 +866,7 @@ export function createLocalDbServerClient() {
                 user_metadata: {
                   nombre: session.nombre,
                   riot_id: session.riot_id ?? null,
+                  avatar_url: session.avatar_url ?? null,
                   rol: session.rol,
                 },
                 app_metadata: {
@@ -917,6 +1031,82 @@ export function createLocalDbServerClient() {
       async resetPasswordForEmail(_email: string) {
         void _email
         return { data: {}, error: null }
+      },
+
+      async updateUser({ data }: { data?: Record<string, unknown> }) {
+        const cookieStore = await cookies()
+        const session = decodeLocalSession(cookieStore.get(LOCAL_SESSION_COOKIE_NAME)?.value)
+        if (!session) {
+          return { data: { user: null }, error: { message: 'No hay sesión activa.' } }
+        }
+
+        const nextNombre =
+          typeof data?.nombre === 'string' && data.nombre.trim()
+            ? data.nombre.trim()
+            : session.nombre
+        const nextRiotId =
+          data && 'riot_id' in data
+            ? typeof data.riot_id === 'string' && data.riot_id.trim()
+              ? data.riot_id.trim()
+              : null
+            : (session.riot_id ?? null)
+        const nextAvatarUrl =
+          data && 'avatar_url' in data
+            ? typeof data.avatar_url === 'string' && data.avatar_url.trim()
+              ? data.avatar_url.trim()
+              : null
+            : (session.avatar_url ?? null)
+
+        const updatedSession: LocalSessionPayload = {
+          ...session,
+          nombre: nextNombre,
+          riot_id: nextRiotId,
+          avatar_url: nextAvatarUrl,
+        }
+
+        if (session.id !== 'local-admin-user') {
+          const db = readLocalDb()
+          db.usuarios_locales = db.usuarios_locales.map((u) =>
+            u.id === session.id
+              ? {
+                  ...u,
+                  nombre: nextNombre,
+                  riot_id: nextRiotId,
+                  avatar_url: nextAvatarUrl,
+                }
+              : u
+          )
+          writeLocalDb(db)
+        }
+
+        try {
+          cookieStore.set(LOCAL_SESSION_COOKIE_NAME, encodeLocalSession(updatedSession), {
+            httpOnly: true,
+            sameSite: 'lax',
+            path: '/',
+          })
+        } catch {
+          // Ignorar en contextos de solo lectura
+        }
+
+        return {
+          data: {
+            user: {
+              id: updatedSession.id,
+              email: updatedSession.email,
+              user_metadata: {
+                nombre: updatedSession.nombre,
+                riot_id: updatedSession.riot_id ?? null,
+                avatar_url: updatedSession.avatar_url ?? null,
+                rol: updatedSession.rol,
+              },
+              app_metadata: {
+                rol: updatedSession.rol,
+              },
+            },
+          },
+          error: null,
+        }
       },
 
       async signOut() {

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { isAdminUser } from '@/lib/local-db/auth-constants'
+import { isLocalDbEnabled } from '@/lib/env'
 import {
   buildRiotId,
   DEFAULT_STARTER_ROLES,
@@ -27,6 +28,55 @@ export interface InscripcionActionState {
   error?: string
   success?: string
   pendingPayment?: boolean
+  inscripcionId?: string
+}
+
+const MAX_LOGO_BYTES = 3 * 1024 * 1024 // 3 MB
+const ALLOWED_LOGO_TYPES = new Map<string, string>([
+  ['image/png', 'png'],
+  ['image/jpeg', 'jpg'],
+  ['image/webp', 'webp'],
+  ['image/svg+xml', 'svg'],
+])
+
+async function uploadInscripcionLogoIfProvided(
+  supabase: NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>,
+  userId: string,
+  file: FormDataEntryValue | null
+): Promise<string | null> {
+  if (!(file instanceof File) || file.size === 0) {
+    return null
+  }
+
+  const extFromType = ALLOWED_LOGO_TYPES.get(file.type.toLowerCase())
+  const rawExt = file.name.split('.').pop()?.toLowerCase() || ''
+  const validExt =
+    extFromType ?? (['png', 'jpg', 'jpeg', 'webp', 'svg'].includes(rawExt) ? rawExt : null)
+
+  if (!validExt) {
+    throw new Error('El logo debe ser PNG, JPG, WEBP o SVG de hasta 3 MB.')
+  }
+
+  if (file.size > MAX_LOGO_BYTES) {
+    throw new Error('El logo debe ser PNG, JPG, WEBP o SVG de hasta 3 MB.')
+  }
+
+  const fileName = `insc-${userId.slice(0, 8)}-${Date.now()}-${Math.random()
+    .toString(36)
+    .slice(2, 6)}.${validExt === 'jpeg' ? 'jpg' : validExt}`
+
+  const arrayBuffer = await file.arrayBuffer()
+  const { error } = await supabase.storage.from('team-logos').upload(fileName, arrayBuffer, {
+    contentType: file.type || 'image/png',
+    upsert: false,
+  })
+
+  if (error) {
+    throw new Error(`No se pudo subir el logo: ${error.message}`)
+  }
+
+  const { data } = supabase.storage.from('team-logos').getPublicUrl(fileName)
+  return data.publicUrl
 }
 
 function parseRol(raw: FormDataEntryValue | null, fallback: RolJuego): RolJuego {
@@ -63,7 +113,9 @@ export async function submitInscripcionAction(
   const siglas = sanitizeRiotText(String(formData.get('siglas') || ''))
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
-  const logoUrl = String(formData.get('logo_url') || '').trim() || null
+  const logoFile = formData.get('logo_file')
+  const existingLogoUrlRaw = String(formData.get('existing_logo_url') || '').trim()
+  const removeLogo = String(formData.get('remove_logo') || '') === '1'
   const paisProvincia = sanitizeRiotText(String(formData.get('pais_provincia') || ''))
   const capitanNombre = sanitizeRiotText(String(formData.get('capitan_nombre') || ''))
   const contactoDiscord = sanitizeRiotText(String(formData.get('contacto_discord') || ''))
@@ -113,13 +165,25 @@ export async function submitInscripcionAction(
     return { error: 'Indicá un contacto adicional (WhatsApp, Instagram o teléfono).' }
   }
 
-  if (
-    logoUrl &&
-    !logoUrl.startsWith('https://') &&
-    !logoUrl.startsWith('http://') &&
-    !logoUrl.startsWith('/')
-  ) {
-    return { error: 'La URL del logo debe comenzar con https:// o http://.' }
+  let logoUrl: string | null = null
+  try {
+    const uploadedLogoUrl = await uploadInscripcionLogoIfProvided(supabase, user.id, logoFile)
+    if (uploadedLogoUrl) {
+      logoUrl = uploadedLogoUrl
+    } else if (!removeLogo && existingLogoUrlRaw) {
+      if (
+        !existingLogoUrlRaw.startsWith('https://') &&
+        !existingLogoUrlRaw.startsWith('http://') &&
+        !existingLogoUrlRaw.startsWith('/')
+      ) {
+        return { error: 'La referencia del logo existente no es válida.' }
+      }
+      logoUrl = existingLogoUrlRaw
+    }
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : 'El logo debe ser PNG, JPG, WEBP o SVG de hasta 3 MB.',
+    }
   }
 
   interface ParsedJugador {
@@ -199,7 +263,7 @@ export async function submitInscripcionAction(
   // Verificar si este capitán ya tiene inscripción en el torneo
   const { data: existente } = await supabase
     .from('inscripciones')
-    .select('id, estado')
+    .select('id, estado, pagado_at, mp_payment_id, mp_qr_data, mp_init_point, logo_url')
     .eq('torneo_id', torneoId)
     .eq('capitan_user_id', user.id)
     .maybeSingle()
@@ -238,8 +302,14 @@ export async function submitInscripcionAction(
   }
 
   const precio = Number(torneo.precio_inscripcion ?? 0)
+  const alreadyPaid = Boolean(existente?.pagado_at || existente?.mp_payment_id)
   const mpReady = precio > 0 && isMercadoPagoConfigured()
-  const initialEstado = mpReady ? 'PENDIENTE_PAGO' : 'PENDIENTE'
+  const localDemoQr = precio > 0 && !mpReady && isLocalDbEnabled()
+  const initialEstado = alreadyPaid
+    ? 'PENDIENTE'
+    : mpReady || localDemoQr
+      ? 'PENDIENTE_PAGO'
+      : 'PENDIENTE'
 
   let inscripcionId: string
 
@@ -256,7 +326,7 @@ export async function submitInscripcionAction(
         contacto_adicional: contactoAdicional,
         monto_pago: precio > 0 ? precio : null,
         estado: initialEstado,
-        notas_admin: null,
+        notas_admin: alreadyPaid ? undefined : null,
         updated_at: new Date().toISOString(),
       })
       .eq('id', existente.id)
@@ -314,6 +384,17 @@ export async function submitInscripcionAction(
     }
   }
 
+  // Si ya pagó y solo editó datos mientras espera aprobación del admin, no volver a cobrar
+  if (alreadyPaid) {
+    revalidatePath('/inscripcion')
+    revalidatePath('/admin/inscripciones')
+    return {
+      inscripcionId,
+      success:
+        'Datos actualizados correctamente. Tu pago ya figura aprobado y continúa en espera de confirmación final del Admin.',
+    }
+  }
+
   // Si hay precio > 0 y Mercado Pago configurado, generar orden QR + Checkout Pro
   if (mpReady) {
     try {
@@ -343,8 +424,9 @@ export async function submitInscripcionAction(
       revalidatePath('/admin/inscripciones')
       return {
         pendingPayment: true,
+        inscripcionId,
         success:
-          '¡Equipo pre-inscripto! Escaneá el QR de Mercado Pago (o usá el botón) para confirmar tu cupo automáticamente.',
+          '¡Datos registrados! Escaneá el QR de Mercado Pago para acreditar el pago. Una vez verificado, quedará en espera de aprobación del Admin.',
       }
     } catch (err) {
       console.error('Error Mercado Pago:', err)
@@ -356,6 +438,7 @@ export async function submitInscripcionAction(
       revalidatePath('/inscripcion')
       revalidatePath('/admin/inscripciones')
       return {
+        inscripcionId,
         error: `Datos guardados, pero no se pudo generar el QR de Mercado Pago: ${
           err instanceof Error ? err.message : 'Error de API'
         }`,
@@ -363,9 +446,40 @@ export async function submitInscripcionAction(
     }
   }
 
+  // En modo local sin credenciales MP: generar un QR de demostración escaneable
+  if (localDemoQr) {
+    const demoQrPayload = JSON.stringify({
+      mode: 'PDE_LOCAL_TEST',
+      inscripcionId,
+      equipo: nombreEquipo,
+      siglas,
+      montoARS: precio,
+    })
+
+    await supabase
+      .from('inscripciones')
+      .update({
+        mp_qr_data: demoQrPayload,
+        mp_init_point: null,
+        estado: 'PENDIENTE_PAGO',
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', inscripcionId)
+
+    revalidatePath('/inscripcion')
+    revalidatePath('/admin/inscripciones')
+    return {
+      pendingPayment: true,
+      inscripcionId,
+      success:
+        '¡Equipo pre-inscripto! Se generó el QR de prueba local. Podés simular la acreditación para ver el flujo completo de aprobación.',
+    }
+  }
+
   revalidatePath('/inscripcion')
   revalidatePath('/admin/inscripciones')
   return {
+    inscripcionId,
     success:
       precio > 0
         ? '¡Inscripción guardada! Quedó PENDIENTE hasta que el admin active las credenciales de Mercado Pago o la apruebe manualmente.'
@@ -443,6 +557,59 @@ export async function regenerarPagoInscripcionAction(
     return {
       error: err instanceof Error ? err.message : 'No se pudo regenerar el QR.',
     }
+  }
+}
+
+export async function simularPagoLocalInscripcionAction(
+  inscripcionId: string
+): Promise<InscripcionActionState> {
+  if (!isLocalDbEnabled()) {
+    return { error: 'Solo disponible en modo de prueba local.' }
+  }
+
+  const supabase = await createSupabaseServerClient()
+  if (!supabase) return { error: 'Base de datos no configurada.' }
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return { error: 'Debes iniciar sesión.' }
+
+  const { data: insc } = await supabase
+    .from('inscripciones')
+    .select('id, capitan_user_id, estado')
+    .eq('id', inscripcionId)
+    .maybeSingle()
+
+  if (!insc || (insc.capitan_user_id !== user.id && !isAdminUser(user))) {
+    return { error: 'Inscripción no encontrada.' }
+  }
+
+  if (insc.estado === 'APROBADO') {
+    return { error: 'Esta inscripción ya fue aprobada por el administrador.' }
+  }
+
+  const fakePaymentId = `LOCAL-${Math.floor(100000 + Math.random() * 900000)}`
+  const { error } = await supabase
+    .from('inscripciones')
+    .update({
+      estado: 'PENDIENTE',
+      mp_payment_id: fakePaymentId,
+      pagado_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', insc.id)
+
+  if (error) {
+    return { error: `No se pudo simular el pago: ${error.message}` }
+  }
+
+  revalidatePath('/inscripcion')
+  revalidatePath('/admin/inscripciones')
+  return {
+    inscripcionId: insc.id,
+    success:
+      'Pago acreditado (simulación local). Tu equipo ahora está en espera de confirmación final del Admin.',
   }
 }
 

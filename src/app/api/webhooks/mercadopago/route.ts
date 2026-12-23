@@ -5,7 +5,6 @@ import {
   getMercadoPagoPayment,
   verifyMercadoPagoWebhookSignature,
 } from '@/lib/services/mercadopago'
-import { approveInscripcionRecord } from '@/lib/inscripciones-approve'
 
 export const dynamic = 'force-dynamic'
 
@@ -74,7 +73,7 @@ export async function POST(request: NextRequest) {
     // Validar que el monto pagado cubra el precio configurado del torneo
     const { data: insc } = await supabaseAdmin
       .from('inscripciones')
-      .select('id, torneo_id, estado')
+      .select('id, torneo_id, estado, mp_payment_id, monto_pago, pagado_at')
       .eq('id', payment.externalReference)
       .maybeSingle()
 
@@ -105,26 +104,52 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ received: true, approved: false, reason: 'amount_mismatch' })
     }
 
-    const result = await approveInscripcionRecord(supabaseAdmin, insc.id, {
-      mpPaymentId: payment.id,
-      montoPago: payment.transactionAmount,
-      pagadoAt: payment.dateApproved || new Date().toISOString(),
-    })
+    const paidAt = payment.dateApproved || new Date().toISOString()
 
-    if (!result.ok) {
-      return NextResponse.json({ received: true, approved: false, error: result.error })
+    // Regla del torneo: el pago aprobado queda registrado y visible para el capitán,
+    // pero el ADMIN tiene la decisión final de aprobar el cupo y crear el equipo oficial.
+    if (insc.estado === 'APROBADO') {
+      if (!insc.mp_payment_id || !insc.pagado_at) {
+        await supabaseAdmin
+          .from('inscripciones')
+          .update({
+            mp_payment_id: payment.id,
+            monto_pago: payment.transactionAmount,
+            pagado_at: insc.pagado_at || paidAt,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', insc.id)
+      }
+
+      return NextResponse.json({
+        received: true,
+        paymentApproved: true,
+        alreadyApproved: true,
+      })
+    }
+
+    const { error: updErr } = await supabaseAdmin
+      .from('inscripciones')
+      .update({
+        estado: 'PENDIENTE',
+        mp_payment_id: payment.id,
+        monto_pago: payment.transactionAmount,
+        pagado_at: paidAt,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', insc.id)
+
+    if (updErr) {
+      return NextResponse.json({ received: true, paymentApproved: false, error: updErr.message })
     }
 
     revalidatePath('/inscripcion')
     revalidatePath('/admin/inscripciones')
-    revalidatePath('/equipos')
-    revalidatePath('/admin/equipos')
 
     return NextResponse.json({
       received: true,
-      approved: true,
-      equipoId: result.equipoId,
-      alreadyApproved: Boolean(result.alreadyApproved),
+      paymentApproved: true,
+      pendingAdminApproval: true,
     })
   } catch (err) {
     console.error('Error en webhook de Mercado Pago:', err)

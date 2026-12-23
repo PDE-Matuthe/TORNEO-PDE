@@ -8,6 +8,7 @@ export interface LocalSessionPayload {
   email: string
   nombre: string
   riot_id?: string | null
+  avatar_url?: string | null
   rol: LocalUserRole
 }
 
@@ -39,6 +40,7 @@ export function decodeLocalSession(raw: string | undefined): LocalSessionPayload
       email: parsed.email,
       nombre: typeof parsed.nombre === 'string' && parsed.nombre.trim() ? parsed.nombre : parsed.email,
       riot_id: typeof parsed.riot_id === 'string' ? parsed.riot_id : null,
+      avatar_url: typeof parsed.avatar_url === 'string' ? parsed.avatar_url : null,
       rol,
     }
   } catch {
