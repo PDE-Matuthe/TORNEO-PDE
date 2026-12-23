@@ -127,3 +127,185 @@ export async function importMatchStats(riotMatchId: string): Promise<RiotMatchIm
     stats,
   }
 }
+
+export interface RiotRankLookupResult {
+  configured: boolean
+  found: boolean
+  puuid?: string
+  gameName?: string
+  tagLine?: string
+  queueType?: 'RANKED_SOLO_5x5' | 'RANKED_FLEX_SR' | 'UNRANKED'
+  rankLabel: string
+  leaguePoints?: number
+  error?: string
+}
+
+const TIER_TO_ES: Record<string, string> = {
+  IRON: 'Hierro',
+  BRONZE: 'Bronce',
+  SILVER: 'Plata',
+  GOLD: 'Oro',
+  PLATINUM: 'Platino',
+  EMERALD: 'Esmeralda',
+  DIAMOND: 'Diamante',
+  MASTER: 'Master',
+  GRANDMASTER: 'Grandmaster',
+  CHALLENGER: 'Challenger',
+}
+
+const APEX_TIERS = new Set(['MASTER', 'GRANDMASTER', 'CHALLENGER'])
+
+function resolveRiotPlatform(): string {
+  const raw = (process.env.RIOT_REGION || 'LA2').trim().toLowerCase()
+  const known = ['la2', 'la1', 'br1', 'na1', 'euw1', 'eun1', 'kr', 'jp1', 'oc1']
+  const match = known.find((k) => raw.startsWith(k))
+  return match || 'la2'
+}
+
+function cleanRiotText(raw: string): string {
+  return raw
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+export async function lookupPlayerRankByRiotId(
+  gameNameRaw: string,
+  tagLineRaw: string
+): Promise<RiotRankLookupResult> {
+  const apiKey = process.env.RIOT_API_KEY?.trim()
+  if (!isRiotApiConfigured() || !apiKey) {
+    return {
+      configured: false,
+      found: false,
+      rankLabel: 'Unranked',
+    }
+  }
+
+  const gameName = cleanRiotText(gameNameRaw).replace(/#/g, '')
+  const tagLine = cleanRiotText(tagLineRaw).replace(/#/g, '').replace(/\s+/g, '')
+
+  if (gameName.length < 2 || tagLine.length < 2) {
+    return {
+      configured: true,
+      found: false,
+      rankLabel: 'Unranked',
+      error: 'Ingresá Nick y TAG válidos.',
+    }
+  }
+
+  try {
+    // 1. Account-V1: obtener PUUID por Riot ID
+    const accRes = await fetch(
+      `https://${RIOT_CLUSTER}.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`,
+      {
+        headers: { 'X-Riot-Token': apiKey },
+        next: { revalidate: 300 },
+        signal: AbortSignal.timeout(7000),
+      }
+    )
+
+    if (accRes.status === 404) {
+      return {
+        configured: true,
+        found: false,
+        rankLabel: 'Unranked',
+        error: 'No se encontró esa cuenta en Riot.',
+      }
+    }
+    if (accRes.status === 401 || accRes.status === 403) {
+      return {
+        configured: false,
+        found: false,
+        rankLabel: 'Unranked',
+        error: 'RIOT_API_KEY inválida o expirada.',
+      }
+    }
+    if (!accRes.ok) {
+      return {
+        configured: true,
+        found: false,
+        rankLabel: 'Unranked',
+        error: `Riot API respondió ${accRes.status}.`,
+      }
+    }
+
+    const account = (await accRes.json()) as {
+      puuid: string
+      gameName: string
+      tagLine: string
+    }
+
+    // 2. League-V4: obtener ELO directo por PUUID
+    const platform = resolveRiotPlatform()
+    const leagueRes = await fetch(
+      `https://${platform}.api.riotgames.com/lol/league/v4/entries/by-puuid/${encodeURIComponent(account.puuid)}`,
+      {
+        headers: { 'X-Riot-Token': apiKey },
+        next: { revalidate: 300 },
+        signal: AbortSignal.timeout(7000),
+      }
+    )
+
+    if (!leagueRes.ok) {
+      return {
+        configured: true,
+        found: true,
+        puuid: account.puuid,
+        gameName: account.gameName,
+        tagLine: account.tagLine,
+        queueType: 'UNRANKED',
+        rankLabel: 'Unranked',
+      }
+    }
+
+    const entries = (await leagueRes.json()) as Array<{
+      queueType: string
+      tier?: string
+      rank?: string
+      leaguePoints?: number
+    }>
+
+    const solo = entries.find((e) => e.queueType === 'RANKED_SOLO_5x5')
+    const flex = entries.find((e) => e.queueType === 'RANKED_FLEX_SR')
+    const picked = solo || flex
+
+    if (!picked || !picked.tier) {
+      return {
+        configured: true,
+        found: true,
+        puuid: account.puuid,
+        gameName: account.gameName,
+        tagLine: account.tagLine,
+        queueType: 'UNRANKED',
+        rankLabel: 'Unranked',
+      }
+    }
+
+    const tierEs = TIER_TO_ES[picked.tier.toUpperCase()] || picked.tier
+    const rankLabel = APEX_TIERS.has(picked.tier.toUpperCase())
+      ? tierEs
+      : `${tierEs} ${picked.rank || 'IV'}`.trim()
+
+    return {
+      configured: true,
+      found: true,
+      puuid: account.puuid,
+      gameName: account.gameName,
+      tagLine: account.tagLine,
+      queueType:
+        picked.queueType === 'RANKED_SOLO_5x5'
+          ? 'RANKED_SOLO_5x5'
+          : 'RANKED_FLEX_SR',
+      rankLabel,
+      leaguePoints: picked.leaguePoints ?? 0,
+    }
+  } catch {
+    return {
+      configured: true,
+      found: false,
+      rankLabel: 'Unranked',
+      error: 'No se pudo consultar Riot API en este momento.',
+    }
+  }
+}
