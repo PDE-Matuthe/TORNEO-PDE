@@ -2,22 +2,56 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
-import { Crown, LogOut, Menu, Settings, User, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  Calendar,
+  ClipboardList,
+  Crown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Shield,
+  Trophy,
+  User,
+  UserCheck,
+  UserCog,
+  X,
+} from 'lucide-react'
 import { logoutAction } from '@/actions/auth'
 
 export interface NavbarUser {
   email: string
   nombre: string
+  avatarUrl?: string | null
   isAdmin: boolean
 }
 
 export function Navbar({ user = null }: { user?: NavbarUser | null }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [scrolledHome, setScrolledHome] = useState(false)
+  const menuRef = useRef<HTMLLIElement>(null)
 
   const isHome = pathname === '/'
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const handleOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('mousedown', handleOutside)
+    document.addEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('mousedown', handleOutside)
+      document.removeEventListener('keydown', handleKey)
+    }
+  }, [menuOpen])
 
   useEffect(() => {
     if (!isHome) {
@@ -113,39 +147,148 @@ export function Navbar({ user = null }: { user?: NavbarUser | null }) {
               <li className="hidden md:block h-4 w-px bg-brand-cream/20" aria-hidden="true" />
 
               {user ? (
-                <>
-                  <li>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-brand-obsidian/70 border border-brand-cream/20 text-[11px] font-mono font-bold text-brand-cream-bright">
-                      <User className="w-3.5 h-3.5 text-brand-cream" />
-                      <span className="max-w-[120px] truncate">{user.nombre}</span>
-                    </span>
-                  </li>
-                  {user.isAdmin && (
-                    <li>
-                      <Link
-                        href="/admin"
-                        onClick={() => setOpen(false)}
-                        className="py-2 px-3 text-brand-cream-muted hover:text-brand-cream-bright md:p-0 transition-colors inline-flex items-center gap-1 text-xs uppercase tracking-widest"
-                        title="Panel de Administración"
-                      >
-                        <Settings className="w-4 h-4" />
-                        <span className="md:hidden">Admin</span>
-                      </Link>
-                    </li>
+                <li ref={menuRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen((prev) => !prev)}
+                    aria-expanded={menuOpen}
+                    aria-haspopup="menu"
+                    title={user.nombre}
+                    className={`w-9 h-9 rounded-full overflow-hidden border transition-all flex items-center justify-center bg-brand-obsidian hover:border-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-cream/60 ${
+                      menuOpen ? 'border-brand-cream ring-2 ring-brand-cream/30' : 'border-brand-cream/40'
+                    }`}
+                  >
+                    {user.avatarUrl ? (
+                      <img
+                        src={user.avatarUrl}
+                        alt={user.nombre}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <User className="w-4 h-4 text-brand-cream-bright" />
+                    )}
+                  </button>
+
+                  {menuOpen && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 mt-3 w-64 rounded-xl bg-[#160c0d]/95 backdrop-blur-xl border border-brand-cream/25 shadow-[0_20px_60px_rgba(0,0,0,0.85)] overflow-hidden z-50"
+                    >
+                      {/* Cabecera de cuenta */}
+                      <div className="px-4 py-3 border-b border-white/10 flex items-center gap-3 bg-black/30">
+                        <div className="w-10 h-10 rounded-full overflow-hidden border border-brand-cream/40 bg-brand-obsidian flex items-center justify-center shrink-0">
+                          {user.avatarUrl ? (
+                            <img
+                              src={user.avatarUrl}
+                              alt={user.nombre}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <User className="w-4 h-4 text-brand-cream-bright" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-black uppercase text-brand-cream-bright truncate">
+                            {user.nombre}
+                          </div>
+                          <div className="text-[10px] font-mono text-brand-cream-muted truncate">
+                            {user.email}
+                          </div>
+                          <span
+                            className={`inline-block mt-1 px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-widest rounded border ${
+                              user.isAdmin
+                                ? 'bg-amber-950/70 border-amber-400/50 text-amber-300'
+                                : 'bg-brand-surface border-brand-cream/25 text-brand-cream'
+                            }`}
+                          >
+                            {user.isAdmin ? 'ADMIN' : 'CAPITÁN'}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Opciones de usuario */}
+                      <div className="p-1.5 space-y-0.5">
+                        <Link
+                          href="/perfil"
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOpen(false)
+                            setOpen(false)
+                          }}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-brand-cream hover:bg-white/10 hover:text-brand-cream-bright transition-colors"
+                        >
+                          <UserCog className="w-4 h-4 text-brand-cream" />
+                          <span>Personalizar Perfil</span>
+                        </Link>
+
+                        <Link
+                          href="/inscripcion"
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOpen(false)
+                            setOpen(false)
+                          }}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-brand-cream-muted hover:bg-white/10 hover:text-brand-cream-bright transition-colors"
+                        >
+                          <ClipboardList className="w-4 h-4" />
+                          <span>Mi Inscripción</span>
+                        </Link>
+                      </div>
+
+                      {/* Funcionalidades de Admin */}
+                      {user.isAdmin && (
+                        <div className="p-1.5 border-t border-white/10 space-y-0.5">
+                          <div className="px-3 pt-1 pb-0.5 text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-amber-300/90">
+                            Administración
+                          </div>
+                          {[
+                            { href: '/admin', label: 'Panel Admin', icon: LayoutDashboard },
+                            { href: '/admin/torneos', label: 'Torneos', icon: Trophy },
+                            { href: '/admin/inscripciones', label: 'Inscripciones', icon: ClipboardList },
+                            { href: '/admin/equipos', label: 'Equipos', icon: Shield },
+                            { href: '/admin/jugadores', label: 'Jugadores', icon: UserCheck },
+                            { href: '/admin/partidas', label: 'Partidas', icon: Calendar },
+                          ].map((item) => {
+                            const Icon = item.icon
+                            return (
+                              <Link
+                                key={item.href}
+                                href={item.href}
+                                role="menuitem"
+                                onClick={() => {
+                                  setMenuOpen(false)
+                                  setOpen(false)
+                                }}
+                                className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-xs font-bold text-brand-cream-muted hover:bg-brand-cream/15 hover:text-brand-cream-bright transition-colors"
+                              >
+                                <Icon className="w-3.5 h-3.5 shrink-0" />
+                                <span>{item.label}</span>
+                              </Link>
+                            )
+                          })}
+                        </div>
+                      )}
+
+                      {/* Cerrar sesión */}
+                      <div className="p-1.5 border-t border-white/10">
+                        <form action={logoutAction}>
+                          <button
+                            type="submit"
+                            role="menuitem"
+                            onClick={() => {
+                              setMenuOpen(false)
+                              setOpen(false)
+                            }}
+                            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider text-rose-300 hover:bg-rose-950/60 hover:text-rose-200 transition-colors"
+                          >
+                            <LogOut className="w-4 h-4" />
+                            <span>Cerrar Sesión</span>
+                          </button>
+                        </form>
+                      </div>
+                    </div>
                   )}
-                  <li>
-                    <form action={logoutAction}>
-                      <button
-                        type="submit"
-                        onClick={() => setOpen(false)}
-                        className="py-1.5 px-3 rounded border border-brand-cream/30 hover:border-brand-cream text-brand-cream-muted hover:text-brand-cream-bright text-[11px] font-mono font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors"
-                      >
-                        <LogOut className="w-3.5 h-3.5" />
-                        <span>Salir</span>
-                      </button>
-                    </form>
-                  </li>
-                </>
+                </li>
               ) : (
                 <>
                   <li>

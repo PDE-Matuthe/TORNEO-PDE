@@ -27,6 +27,8 @@ export type Database = {
           fecha_fin: string | null
           estado: TorneoEstado
           activo: boolean
+          precio_inscripcion: number
+          inscripciones_abiertas: boolean
           created_at: string
         }
         Insert: {
@@ -37,6 +39,8 @@ export type Database = {
           fecha_fin?: string | null
           estado?: TorneoEstado
           activo?: boolean
+          precio_inscripcion?: number
+          inscripciones_abiertas?: boolean
           created_at?: string
         }
         Update: {
@@ -47,6 +51,8 @@ export type Database = {
           fecha_fin?: string | null
           estado?: TorneoEstado
           activo?: boolean
+          precio_inscripcion?: number
+          inscripciones_abiertas?: boolean
           created_at?: string
         }
         Relationships: []
@@ -115,6 +121,7 @@ export type Database = {
           puuid: string | null
           rol_juego: RolJuego | null
           tipo_rol: TipoRol
+          rango_actual: string | null
           equipo_id: string | null
           created_at: string
         }
@@ -124,6 +131,7 @@ export type Database = {
           puuid?: string | null
           rol_juego?: RolJuego | null
           tipo_rol?: TipoRol
+          rango_actual?: string | null
           equipo_id?: string | null
           created_at?: string
         }
@@ -133,6 +141,7 @@ export type Database = {
           puuid?: string | null
           rol_juego?: RolJuego | null
           tipo_rol?: TipoRol
+          rango_actual?: string | null
           equipo_id?: string | null
           created_at?: string
         }
@@ -356,8 +365,18 @@ export type Database = {
           nombre_equipo: string
           siglas: string
           logo_url: string | null
+          pais_provincia: string | null
+          capitan_nombre: string | null
           contacto_discord: string | null
-          estado: 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
+          contacto_adicional: string | null
+          metodo_pago: string
+          monto_pago: number | null
+          mp_preference_id: string | null
+          mp_payment_id: string | null
+          mp_init_point: string | null
+          mp_qr_data: string | null
+          pagado_at: string | null
+          estado: 'PENDIENTE_PAGO' | 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
           notas_admin: string | null
           equipo_id: string | null
           created_at: string
@@ -370,8 +389,18 @@ export type Database = {
           nombre_equipo: string
           siglas: string
           logo_url?: string | null
+          pais_provincia?: string | null
+          capitan_nombre?: string | null
           contacto_discord?: string | null
-          estado?: 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
+          contacto_adicional?: string | null
+          metodo_pago?: string
+          monto_pago?: number | null
+          mp_preference_id?: string | null
+          mp_payment_id?: string | null
+          mp_init_point?: string | null
+          mp_qr_data?: string | null
+          pagado_at?: string | null
+          estado?: 'PENDIENTE_PAGO' | 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
           notas_admin?: string | null
           equipo_id?: string | null
           created_at?: string
@@ -384,8 +413,18 @@ export type Database = {
           nombre_equipo?: string
           siglas?: string
           logo_url?: string | null
+          pais_provincia?: string | null
+          capitan_nombre?: string | null
           contacto_discord?: string | null
-          estado?: 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
+          contacto_adicional?: string | null
+          metodo_pago?: string
+          monto_pago?: number | null
+          mp_preference_id?: string | null
+          mp_payment_id?: string | null
+          mp_init_point?: string | null
+          mp_qr_data?: string | null
+          pagado_at?: string | null
+          estado?: 'PENDIENTE_PAGO' | 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
           notas_admin?: string | null
           equipo_id?: string | null
           created_at?: string
@@ -413,24 +452,30 @@ export type Database = {
           id: string
           inscripcion_id: string
           nombre_invocador: string
+          riot_id_normalizado: string | null
           rol_juego: 'TOP' | 'JUNGLE' | 'MID' | 'ADC' | 'SUPPORT' | 'FILL'
           tipo_rol: 'TITULAR' | 'SUPLENTE'
+          rango_actual: string | null
           orden: number
         }
         Insert: {
           id?: string
           inscripcion_id: string
           nombre_invocador: string
+          riot_id_normalizado?: string | null
           rol_juego?: 'TOP' | 'JUNGLE' | 'MID' | 'ADC' | 'SUPPORT' | 'FILL'
           tipo_rol: 'TITULAR' | 'SUPLENTE'
+          rango_actual?: string | null
           orden?: number
         }
         Update: {
           id?: string
           inscripcion_id?: string
           nombre_invocador?: string
+          riot_id_normalizado?: string | null
           rol_juego?: 'TOP' | 'JUNGLE' | 'MID' | 'ADC' | 'SUPPORT' | 'FILL'
           tipo_rol?: 'TITULAR' | 'SUPLENTE'
+          rango_actual?: string | null
           orden?: number
         }
         Relationships: [

@@ -12,7 +12,7 @@ export function InscripcionAdminActions({
   estado,
 }: {
   inscripcionId: string
-  estado: 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
+  estado: 'PENDIENTE_PAGO' | 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
 }) {
   const [isPending, startTransition] = useTransition()
   const [feedback, setFeedback] = useState<string | null>(null)

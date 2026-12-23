@@ -95,6 +95,26 @@ export default function CrearTorneoPage() {
           </div>
         </div>
 
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div>
+            <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
+              Precio de Inscripción (ARS)
+            </label>
+            <input
+              type="number"
+              name="precio_inscripcion"
+              min="0"
+              step="100"
+              defaultValue="0"
+              placeholder="Ej: 15000"
+              className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-2.5 text-brand-cream text-sm"
+            />
+            <p className="text-[11px] text-brand-cream-muted mt-1">
+              Dejá en 0 para inscripción sin cargo.
+            </p>
+          </div>
+        </div>
+
         <button
           type="submit"
           disabled={pending}

@@ -1,6 +1,6 @@
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { getTorneoActivo } from '@/lib/queries/torneos'
-import { MAX_EQUIPOS_TORNEO } from '@/lib/inscripciones-constants'
+import { formatARS, MAX_EQUIPOS_TORNEO, type InscripcionEstado } from '@/lib/inscripciones-constants'
 import { InscripcionAdminActions } from './InscripcionAdminActions'
 
 export const dynamic = 'force-dynamic'
@@ -9,8 +9,14 @@ interface InscripcionRow {
   id: string
   nombre_equipo: string
   siglas: string
+  pais_provincia: string | null
+  capitan_nombre: string | null
   contacto_discord: string | null
-  estado: 'PENDIENTE' | 'APROBADO' | 'RECHAZADO'
+  contacto_adicional: string | null
+  monto_pago: number | null
+  mp_payment_id: string | null
+  pagado_at: string | null
+  estado: InscripcionEstado
   notas_admin: string | null
   created_at: string
   inscripcion_jugadores: Array<{
@@ -18,6 +24,7 @@ interface InscripcionRow {
     nombre_invocador: string
     rol_juego: string
     tipo_rol: 'TITULAR' | 'SUPLENTE'
+    rango_actual: string | null
     orden: number
   }>
 }
@@ -41,6 +48,7 @@ export default async function AdminInscripcionesPage() {
     .order('created_at', { ascending: false })
 
   const inscripciones = (data ?? []) as InscripcionRow[]
+  const pendientesPago = inscripciones.filter((i) => i.estado === 'PENDIENTE_PAGO').length
   const pendientes = inscripciones.filter((i) => i.estado === 'PENDIENTE').length
   const aprobados = inscripciones.filter((i) => i.estado === 'APROBADO').length
 
@@ -50,12 +58,20 @@ export default async function AdminInscripcionesPage() {
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-brand-cream-muted">
             {torneo.nombre}
+            {Number(torneo.precio_inscripcion ?? 0) > 0
+              ? ` · ${formatARS(Number(torneo.precio_inscripcion))}`
+              : ' · Sin cargo'}
           </p>
           <h1 className="font-display text-3xl uppercase text-brand-cream-bright">
             Inscripciones de Equipos
           </h1>
         </div>
-        <div className="flex items-center gap-3 font-mono text-xs uppercase">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase">
+          {pendientesPago > 0 && (
+            <span className="px-3 py-1 bg-sky-950/60 border border-sky-500/40 text-sky-200">
+              Esperando Pago: {pendientesPago}
+            </span>
+          )}
           <span className="px-3 py-1 bg-amber-950/60 border border-amber-500/40 text-amber-200">
             Pendientes: {pendientes}
           </span>
@@ -85,7 +101,7 @@ export default async function AdminInscripcionesPage() {
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <span className="font-display text-2xl uppercase text-brand-cream-bright">
                         {insc.nombre_equipo}
                       </span>
@@ -98,21 +114,30 @@ export default async function AdminInscripcionesPage() {
                             ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40'
                             : insc.estado === 'RECHAZADO'
                               ? 'bg-rose-950 text-rose-300 border border-rose-500/40'
-                              : 'bg-amber-950 text-amber-300 border border-amber-500/40'
+                              : insc.estado === 'PENDIENTE_PAGO'
+                                ? 'bg-sky-950 text-sky-300 border border-sky-500/40'
+                                : 'bg-amber-950 text-amber-300 border border-amber-500/40'
                         }`}
                       >
-                        {insc.estado}
+                        {insc.estado === 'PENDIENTE_PAGO' ? 'PEND. PAGO' : insc.estado}
                       </span>
+                      {insc.mp_payment_id && (
+                        <span className="px-2 py-0.5 text-[10px] font-mono bg-emerald-950/60 border border-emerald-500/30 text-emerald-200">
+                          MP #{insc.mp_payment_id}
+                          {insc.monto_pago ? ` · ${formatARS(Number(insc.monto_pago))}` : ''}
+                        </span>
+                      )}
                     </div>
-                    {insc.contacto_discord && (
-                      <p className="text-xs font-mono text-brand-cream-muted">
-                        Discord: {insc.contacto_discord}
-                      </p>
-                    )}
+
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono text-brand-cream-muted">
+                      {insc.pais_provincia && <span>{insc.pais_provincia}</span>}
+                      {insc.capitan_nombre && <span>Cap: {insc.capitan_nombre}</span>}
+                      {insc.contacto_discord && <span>Discord: {insc.contacto_discord}</span>}
+                      {insc.contacto_adicional && <span>Contacto: {insc.contacto_adicional}</span>}
+                    </div>
+
                     {insc.notas_admin && (
-                      <p className="text-xs text-rose-300">
-                        Nota: {insc.notas_admin}
-                      </p>
+                      <p className="text-xs text-rose-300">Nota: {insc.notas_admin}</p>
                     )}
                   </div>
 
@@ -129,11 +154,18 @@ export default async function AdminInscripcionesPage() {
                     </div>
                     <ul className="space-y-1">
                       {titulares.map((j) => (
-                        <li key={j.id} className="flex items-center gap-2 text-brand-cream">
-                          <span className="w-16 font-mono text-[10px] text-brand-cream-muted">
-                            {j.rol_juego}
-                          </span>
-                          <span>{j.nombre_invocador}</span>
+                        <li key={j.id} className="flex items-center justify-between gap-2 text-brand-cream">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="w-16 font-mono text-[10px] text-brand-cream-muted shrink-0">
+                              {j.rol_juego}
+                            </span>
+                            <span className="truncate">{j.nombre_invocador}</span>
+                          </div>
+                          {j.rango_actual && (
+                            <span className="text-[10px] font-mono text-brand-cream-muted shrink-0">
+                              {j.rango_actual}
+                            </span>
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -148,11 +180,18 @@ export default async function AdminInscripcionesPage() {
                     ) : (
                       <ul className="space-y-1">
                         {suplentes.map((j) => (
-                          <li key={j.id} className="flex items-center gap-2 text-brand-cream">
-                            <span className="w-16 font-mono text-[10px] text-brand-cream-muted">
-                              {j.rol_juego}
-                            </span>
-                            <span>{j.nombre_invocador}</span>
+                          <li key={j.id} className="flex items-center justify-between gap-2 text-brand-cream">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="w-16 font-mono text-[10px] text-brand-cream-muted shrink-0">
+                                {j.rol_juego}
+                              </span>
+                              <span className="truncate">{j.nombre_invocador}</span>
+                            </div>
+                            {j.rango_actual && (
+                              <span className="text-[10px] font-mono text-brand-cream-muted shrink-0">
+                                {j.rango_actual}
+                              </span>
+                            )}
                           </li>
                         ))}
                       </ul>

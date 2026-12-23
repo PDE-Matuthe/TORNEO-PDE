@@ -126,6 +126,30 @@ export default async function EditarTorneoPage({
                 </div>
               </div>
 
+              <div>
+                <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-1">
+                  Precio de Inscripción (ARS)
+                </label>
+                <input
+                  type="number"
+                  name="precio_inscripcion"
+                  min="0"
+                  step="100"
+                  defaultValue={torneo.precio_inscripcion ?? 0}
+                  className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-2 text-xs text-brand-cream"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 text-xs text-brand-cream cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  name="inscripciones_abiertas"
+                  defaultChecked={torneo.inscripciones_abiertas !== false}
+                  className="accent-[#e1d9d4]"
+                />
+                <span>Inscripciones abiertas en /inscripcion</span>
+              </label>
+
               <button
                 type="submit"
                 className="w-full bg-brand-cream hover:bg-brand-cream-bright text-brand-surface-alt font-black text-xs uppercase tracking-wider py-2.5 rounded-lg inline-flex items-center justify-center gap-2"

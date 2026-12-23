@@ -47,7 +47,7 @@ export function Footer() {
                 Instagram
               </a>
               <a
-                href="https://www.youtube.com/@Nachopunto2"
+                href="https://www.youtube.com/@nachoflores32"
                 target="_blank"
                 rel="noreferrer"
                 className="px-3 py-2 rounded-lg bg-brand-surface-alt border border-brand-border text-brand-cream-muted hover:text-brand-cream-bright hover:border-brand-cream transition-all"

@@ -21,6 +21,9 @@ export async function createTorneoAction(
     const fecha_inicio = String(formData.get('fecha_inicio') || '').trim() || null
     const fecha_fin = String(formData.get('fecha_fin') || '').trim() || null
     const estado = (String(formData.get('estado') || 'PROXIMO') as TorneoEstado)
+    const precioRaw = Number(String(formData.get('precio_inscripcion') || '0').replace(',', '.'))
+    const precio_inscripcion = Number.isFinite(precioRaw) && precioRaw >= 0 ? precioRaw : 0
+    const inscripciones_abiertas = formData.get('inscripciones_abiertas') !== 'false'
 
     if (!nombre) {
       return { error: 'El nombre del torneo es obligatorio.' }
@@ -34,6 +37,8 @@ export async function createTorneoAction(
         fecha_inicio,
         fecha_fin,
         estado,
+        precio_inscripcion,
+        inscripciones_abiertas,
         activo: false,
       })
       .select('id')
@@ -60,6 +65,9 @@ export async function updateTorneoAction(torneoId: string, formData: FormData) {
   const fecha_inicio = String(formData.get('fecha_inicio') || '').trim() || null
   const fecha_fin = String(formData.get('fecha_fin') || '').trim() || null
   const estado = (String(formData.get('estado') || 'PROXIMO') as TorneoEstado)
+  const precioRaw = Number(String(formData.get('precio_inscripcion') || '0').replace(',', '.'))
+  const precio_inscripcion = Number.isFinite(precioRaw) && precioRaw >= 0 ? precioRaw : 0
+  const inscripciones_abiertas = formData.get('inscripciones_abiertas') === 'on'
 
   if (!nombre) {
     redirect(`/admin/torneos/${torneoId}?error=El+nombre+es+obligatorio`)
@@ -73,6 +81,8 @@ export async function updateTorneoAction(torneoId: string, formData: FormData) {
       fecha_inicio,
       fecha_fin,
       estado,
+      precio_inscripcion,
+      inscripciones_abiertas,
     })
     .eq('id', torneoId)
 

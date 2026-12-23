@@ -10,9 +10,9 @@ export const dynamic = 'force-dynamic'
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ redirectTo?: string }>
+  searchParams: Promise<{ redirectTo?: string; oauthError?: string }>
 }) {
-  const [{ redirectTo }, telemetry] = await Promise.all([
+  const [{ redirectTo, oauthError }, telemetry] = await Promise.all([
     searchParams,
     getAuthTournamentTelemetry(),
   ])
@@ -26,6 +26,7 @@ export default async function LoginPage({
       title="Iniciar Sesión"
       subtitle="Identificate para gestionar tu equipo, inscripción o panel administrativo."
       redirectTo={redirectTo}
+      oauthError={oauthError}
       telemetry={telemetry}
     >
       {!configured && <SetupNotice />}

@@ -194,6 +194,8 @@ export function createSeedData(): LocalDbSchema {
       fecha_fin: null,
       estado: 'EN_CURSO',
       activo: true,
+      precio_inscripcion: 0,
+      inscripciones_abiertas: true,
       created_at: addMs(now, -10 * DAY),
     },
   ]
@@ -228,6 +230,7 @@ export function createSeedData(): LocalDbSchema {
         puuid: null,
         rol_juego: rol,
         tipo_rol: 'TITULAR',
+        rango_actual: null,
         equipo_id: equipo.id,
         created_at: addMs(now, -8 * DAY),
       })
@@ -243,6 +246,7 @@ export function createSeedData(): LocalDbSchema {
       puuid: null,
       rol_juego: 'TOP',
       tipo_rol: 'TITULAR',
+      rango_actual: null,
       equipo_id: null,
       created_at: addMs(now, -5 * DAY),
     },
@@ -252,6 +256,7 @@ export function createSeedData(): LocalDbSchema {
       puuid: null,
       rol_juego: 'MID',
       tipo_rol: 'SUPLENTE',
+      rango_actual: null,
       equipo_id: null,
       created_at: addMs(now, -5 * DAY),
     }

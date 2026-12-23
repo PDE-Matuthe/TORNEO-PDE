@@ -9,9 +9,9 @@ export const dynamic = 'force-dynamic'
 export default async function RegisterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ redirectTo?: string }>
+  searchParams: Promise<{ redirectTo?: string; oauthError?: string }>
 }) {
-  const [{ redirectTo }, telemetry] = await Promise.all([
+  const [{ redirectTo, oauthError }, telemetry] = await Promise.all([
     searchParams,
     getAuthTournamentTelemetry(),
   ])
@@ -23,6 +23,7 @@ export default async function RegisterPage({
       title="Forjar Cuenta"
       subtitle="Emití tu credencial oficial de Capitán para anotar tu escuadra en los 32 cupos."
       redirectTo={redirectTo}
+      oauthError={oauthError}
       telemetry={telemetry}
     >
       {!configured && <SetupNotice />}
