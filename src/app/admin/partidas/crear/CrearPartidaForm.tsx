@@ -4,6 +4,14 @@ import { useActionState, useState } from 'react'
 import { Save } from 'lucide-react'
 import type { Equipo, TorneoConConteo } from '@/types/database'
 import { createPartidaAction, type PartidaFormState } from '@/actions/partidas'
+import {
+  ADMIN_ALERT_ERROR,
+  ADMIN_BTN_PRIMARY,
+  ADMIN_CARD_HUD,
+  ADMIN_INPUT_HUD,
+  ADMIN_LABEL_HUD,
+  ADMIN_SELECT_HUD,
+} from '@/components/admin/admin-styles'
 
 const initialState: PartidaFormState = {}
 
@@ -26,26 +34,17 @@ export function CrearPartidaForm({
       : allEquipos) || []
 
   return (
-    <form
-      action={formAction}
-      className="bg-brand-surface border border-brand-border rounded-xl p-6 space-y-5"
-    >
-      {state.error && (
-        <div className="p-3 rounded-lg bg-brand-surface-alt border border-brand-cream text-brand-cream-bright text-sm">
-          {state.error}
-        </div>
-      )}
+    <form action={formAction} className={`${ADMIN_CARD_HUD} p-6 space-y-5`}>
+      {state.error && <div className={ADMIN_ALERT_ERROR}>{state.error}</div>}
 
       <div>
-        <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-          Torneo *
-        </label>
+        <label className={ADMIN_LABEL_HUD}>Torneo *</label>
         <select
           name="torneo_id"
           value={selectedTorneo}
           onChange={(e) => setSelectedTorneo(e.target.value)}
           required
-          className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-3 text-brand-cream"
+          className={ADMIN_SELECT_HUD}
         >
           <option value="" disabled>
             Seleccionar torneo...
@@ -60,14 +59,10 @@ export function CrearPartidaForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-bold uppercase text-sky-300 mb-2">
+          <label className="block text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-sky-300 mb-1.5">
             Lado Azul (opcional)
           </label>
-          <select
-            name="equipo_azul"
-            defaultValue=""
-            className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-3 text-brand-cream"
-          >
+          <select name="equipo_azul" defaultValue="" className={ADMIN_SELECT_HUD}>
             <option value="">Por definir (TBD)</option>
             {equiposDisponibles.map((eq) => (
               <option key={eq.id} value={eq.id}>
@@ -78,14 +73,10 @@ export function CrearPartidaForm({
         </div>
 
         <div>
-          <label className="block text-xs font-bold uppercase text-brand-cream-bright mb-2">
+          <label className="block text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-rose-300 mb-1.5">
             Lado Rojo (opcional)
           </label>
-          <select
-            name="equipo_rojo"
-            defaultValue=""
-            className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-3 text-brand-cream"
-          >
+          <select name="equipo_rojo" defaultValue="" className={ADMIN_SELECT_HUD}>
             <option value="">Por definir (TBD)</option>
             {equiposDisponibles.map((eq) => (
               <option key={eq.id} value={eq.id}>
@@ -98,26 +89,18 @@ export function CrearPartidaForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
-          <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-            Fecha y Hora (AR) *
-          </label>
+          <label className={ADMIN_LABEL_HUD}>Fecha y Hora (AR) *</label>
           <input
             type="datetime-local"
             name="fecha_partida"
             required
-            className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-2.5 text-brand-cream text-sm"
+            className={`${ADMIN_INPUT_HUD} text-xs`}
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-            Fase del Torneo
-          </label>
-          <select
-            name="fase_torneo"
-            defaultValue="Octavos"
-            className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-2.5 text-brand-cream text-sm"
-          >
+          <label className={ADMIN_LABEL_HUD}>Fase del Torneo</label>
+          <select name="fase_torneo" defaultValue="Octavos" className={ADMIN_SELECT_HUD}>
             <option value="Octavos">Octavos</option>
             <option value="Cuartos">Cuartos</option>
             <option value="Semifinal">Semifinal</option>
@@ -127,16 +110,14 @@ export function CrearPartidaForm({
         </div>
 
         <div>
-          <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-            Posición Bracket (1..8)
-          </label>
+          <label className={ADMIN_LABEL_HUD}>Posición Bracket</label>
           <input
             type="number"
             name="posicion_bracket"
             min={1}
             max={16}
             placeholder="Ej: 1"
-            className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-2.5 text-brand-cream text-sm"
+            className={`${ADMIN_INPUT_HUD} font-mono`}
           />
         </div>
       </div>
@@ -144,7 +125,7 @@ export function CrearPartidaForm({
       <button
         type="submit"
         disabled={pending}
-        className="w-full bg-brand-cream hover:bg-brand-cream-bright disabled:opacity-50 text-brand-surface-alt font-black uppercase tracking-wider text-sm py-3 rounded-lg inline-flex items-center justify-center gap-2"
+        className={`${ADMIN_BTN_PRIMARY} w-full py-3`}
       >
         <Save className="w-4 h-4" />
         {pending ? 'Programando...' : 'Programar Partida'}

@@ -4,6 +4,15 @@ import { ArrowLeft, Save } from 'lucide-react'
 import { getJugadorById } from '@/lib/queries/jugadores'
 import { getAllEquipos } from '@/lib/queries/equipos'
 import { updateJugadorAction } from '@/actions/jugadores'
+import {
+  ADMIN_ALERT_ERROR,
+  ADMIN_BACK_BTN,
+  ADMIN_BTN_PRIMARY,
+  ADMIN_CARD_HUD,
+  ADMIN_INPUT_HUD,
+  ADMIN_LABEL_HUD,
+  ADMIN_SELECT_HUD,
+} from '@/components/admin/admin-styles'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,50 +35,44 @@ export default async function EditarJugadorPage({
 
   return (
     <div className="max-w-xl mx-auto space-y-6">
-      <div className="flex items-center gap-3">
-        <Link
-          href="/admin/jugadores"
-          className="p-2 rounded-lg bg-brand-surface border border-brand-border text-brand-cream-muted hover:text-brand-cream-bright"
-        >
+      <div className="flex items-center gap-3.5">
+        <Link href="/admin?tab=jugadores" className={ADMIN_BACK_BTN}>
           <ArrowLeft className="w-4 h-4" />
         </Link>
-        <h1 className="text-2xl font-black uppercase italic text-brand-cream-bright">
-          Editar Jugador
-        </h1>
+        <div>
+          <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-brand-cream-muted">
+            Jugadores // Edición
+          </p>
+          <h1 className="font-display text-3xl uppercase text-brand-cream-bright leading-none">
+            Editar Jugador
+          </h1>
+        </div>
       </div>
 
-      {error && (
-        <div className="p-3 rounded-lg bg-brand-surface-alt border border-brand-cream text-brand-cream-bright text-sm">
-          {error}
-        </div>
-      )}
+      {error && <div className={ADMIN_ALERT_ERROR}>{error}</div>}
 
       <form
         action={updateJugadorAction.bind(null, id)}
-        className="bg-brand-surface border border-brand-border rounded-xl p-6 space-y-5"
+        className={`${ADMIN_CARD_HUD} p-6 space-y-5`}
       >
         <div>
-          <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-            Riot ID (Nombre#TAG) *
-          </label>
+          <label className={ADMIN_LABEL_HUD}>Riot ID (Nombre#TAG) *</label>
           <input
             type="text"
             name="nombre_invocador"
             defaultValue={jugador.nombre_invocador}
             required
-            className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-3 text-brand-cream"
+            className={ADMIN_INPUT_HUD}
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-              Tipo de Rol
-            </label>
+            <label className={ADMIN_LABEL_HUD}>Tipo de Rol</label>
             <select
               name="tipo_rol"
               defaultValue={jugador.tipo_rol}
-              className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-3 text-brand-cream"
+              className={ADMIN_SELECT_HUD}
             >
               <option value="TITULAR">Titular</option>
               <option value="SUPLENTE">Suplente</option>
@@ -79,13 +82,11 @@ export default async function EditarJugadorPage({
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-              Posición en Juego
-            </label>
+            <label className={ADMIN_LABEL_HUD}>Posición en Juego</label>
             <select
               name="rol_juego"
               defaultValue={jugador.rol_juego || 'FILL'}
-              className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-3 text-brand-cream"
+              className={ADMIN_SELECT_HUD}
             >
               <option value="TOP">TOP</option>
               <option value="JUNGLE">JUNGLE</option>
@@ -98,13 +99,11 @@ export default async function EditarJugadorPage({
         </div>
 
         <div>
-          <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-            Equipo
-          </label>
+          <label className={ADMIN_LABEL_HUD}>Equipo</label>
           <select
             name="equipo_id"
             defaultValue={jugador.equipo_id || ''}
-            className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-3 text-brand-cream"
+            className={ADMIN_SELECT_HUD}
           >
             <option value="">Agente Libre</option>
             {equipos.map((e) => (
@@ -115,10 +114,7 @@ export default async function EditarJugadorPage({
           </select>
         </div>
 
-        <button
-          type="submit"
-          className="w-full bg-brand-cream hover:bg-brand-cream-bright text-brand-surface-alt font-black uppercase tracking-wider text-sm py-3 rounded-lg inline-flex items-center justify-center gap-2"
-        >
+        <button type="submit" className={`${ADMIN_BTN_PRIMARY} w-full py-3`}>
           <Save className="w-4 h-4" /> Guardar Cambios
         </button>
       </form>

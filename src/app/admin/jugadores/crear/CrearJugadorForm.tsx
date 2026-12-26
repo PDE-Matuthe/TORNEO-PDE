@@ -4,6 +4,14 @@ import { useActionState, useState } from 'react'
 import { Save } from 'lucide-react'
 import type { Equipo } from '@/types/database'
 import { createJugadorAction, type JugadorFormState } from '@/actions/jugadores'
+import {
+  ADMIN_ALERT_ERROR,
+  ADMIN_BTN_PRIMARY,
+  ADMIN_CARD_HUD,
+  ADMIN_INPUT_HUD,
+  ADMIN_LABEL_HUD,
+  ADMIN_SELECT_HUD,
+} from '@/components/admin/admin-styles'
 
 const initialState: JugadorFormState = {}
 
@@ -14,39 +22,28 @@ export function CrearJugadorForm({ equipos }: { equipos: Equipo[] }) {
   const isStaff = tipoRol === 'COACH' || tipoRol === 'STAFF'
 
   return (
-    <form
-      action={formAction}
-      className="bg-brand-surface border border-brand-border rounded-xl p-6 space-y-5"
-    >
-      {state.error && (
-        <div className="p-3 rounded-lg bg-brand-surface-alt border border-brand-cream text-brand-cream-bright text-sm">
-          {state.error}
-        </div>
-      )}
+    <form action={formAction} className={`${ADMIN_CARD_HUD} p-6 space-y-5`}>
+      {state.error && <div className={ADMIN_ALERT_ERROR}>{state.error}</div>}
 
       <div>
-        <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-          Riot ID (Nombre#TAG) *
-        </label>
+        <label className={ADMIN_LABEL_HUD}>Riot ID (Nombre#TAG) *</label>
         <input
           type="text"
           name="nombre_invocador"
           required
           placeholder="Ej: Faker#LAS"
-          className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-3 text-brand-cream"
+          className={ADMIN_INPUT_HUD}
         />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-            Tipo de Rol *
-          </label>
+          <label className={ADMIN_LABEL_HUD}>Tipo de Rol *</label>
           <select
             name="tipo_rol"
             value={tipoRol}
             onChange={(e) => setTipoRol(e.target.value)}
-            className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-3 text-brand-cream"
+            className={ADMIN_SELECT_HUD}
           >
             <option value="TITULAR">Titular</option>
             <option value="SUPLENTE">Suplente</option>
@@ -56,14 +53,12 @@ export function CrearJugadorForm({ equipos }: { equipos: Equipo[] }) {
         </div>
 
         <div>
-          <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-            Posición en Juego
-          </label>
+          <label className={ADMIN_LABEL_HUD}>Posición en Juego</label>
           <select
             name="rol_juego"
             disabled={isStaff}
             defaultValue="TOP"
-            className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-3 text-brand-cream disabled:opacity-40"
+            className={ADMIN_SELECT_HUD}
           >
             <option value="TOP">TOP</option>
             <option value="JUNGLE">JUNGLE</option>
@@ -76,14 +71,8 @@ export function CrearJugadorForm({ equipos }: { equipos: Equipo[] }) {
       </div>
 
       <div>
-        <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-          Equipo (opcional)
-        </label>
-        <select
-          name="equipo_id"
-          defaultValue=""
-          className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-3 text-brand-cream"
-        >
+        <label className={ADMIN_LABEL_HUD}>Equipo (opcional)</label>
+        <select name="equipo_id" defaultValue="" className={ADMIN_SELECT_HUD}>
           <option value="">Agente Libre</option>
           {equipos.map((e) => (
             <option key={e.id} value={e.id}>
@@ -96,7 +85,7 @@ export function CrearJugadorForm({ equipos }: { equipos: Equipo[] }) {
       <button
         type="submit"
         disabled={pending}
-        className="w-full bg-brand-cream hover:bg-brand-cream-bright disabled:opacity-50 text-brand-surface-alt font-black uppercase tracking-wider text-sm py-3 rounded-lg inline-flex items-center justify-center gap-2"
+        className={`${ADMIN_BTN_PRIMARY} w-full py-3`}
       >
         <Save className="w-4 h-4" />
         {pending ? 'Creando...' : 'Crear Jugador'}

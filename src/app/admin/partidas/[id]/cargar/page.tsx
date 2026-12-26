@@ -6,6 +6,7 @@ import { getEstadisticasByPartida } from '@/lib/queries/estadisticas'
 import { getJugadoresByEquipo } from '@/lib/queries/jugadores'
 import { isRiotApiConfigured } from '@/lib/services/riot'
 import { PlanillaPartidaEditor } from '@/components/PlanillaPartidaEditor'
+import { ADMIN_BACK_BTN } from '@/components/admin/admin-styles'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,22 +27,18 @@ export default async function CargarPartidaPage({
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center gap-3.5">
+        <Link href="/admin?tab=partidas" className={ADMIN_BACK_BTN}>
+          <ArrowLeft className="w-4 h-4" />
+        </Link>
         <div>
-          <h1 className="text-3xl font-black text-brand-cream-bright italic uppercase">
-            Planilla Oficial
-          </h1>
-          <p className="text-xs text-brand-cream-muted uppercase font-bold">
+          <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-brand-cream-muted">
             {partida.torneo?.nombre} · {partida.fase_torneo}
           </p>
+          <h1 className="font-display text-3xl text-brand-cream-bright uppercase leading-none">
+            Planilla Oficial 5v5
+          </h1>
         </div>
-
-        <Link
-          href="/admin/partidas"
-          className="text-brand-cream-muted hover:text-brand-cream-bright font-bold text-sm inline-flex items-center gap-2"
-        >
-          <ArrowLeft className="w-4 h-4" /> Volver
-        </Link>
       </div>
 
       <PlanillaPartidaEditor

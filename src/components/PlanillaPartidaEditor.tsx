@@ -256,11 +256,11 @@ export function PlanillaPartidaEditor({
     roster: Jugador[]
   ) => (
     <div
-      className={`bg-brand-surface rounded-xl border p-4 shadow-lg flex flex-col ${
-        side === 'azul' ? 'border-sky-400/40' : 'border-brand-cream/40'
+      className={`bg-[#110809]/85 backdrop-blur-2xl clip-slash border p-4 shadow-[0_20px_50px_rgba(0,0,0,0.6)] flex flex-col ${
+        side === 'azul' ? 'border-sky-400/35' : 'border-rose-400/35'
       }`}
     >
-      <div className="flex items-center justify-between mb-4 pb-3 border-b border-brand-border">
+      <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
         <div className="flex items-center gap-3 min-w-0">
           <img
             src={teamLogo || '/images/default-team.svg'}
@@ -283,7 +283,7 @@ export function PlanillaPartidaEditor({
         <button
           type="button"
           onClick={() => addRow(side)}
-          className="text-xs bg-brand-surface-alt hover:bg-brand-border text-brand-cream px-2.5 py-1.5 rounded inline-flex items-center gap-1 font-bold border border-brand-border"
+          className="text-[11px] font-mono bg-black/55 hover:bg-white/10 text-brand-cream px-2.5 py-1.5 rounded inline-flex items-center gap-1 font-bold uppercase border border-white/15"
         >
           <Plus className="w-3.5 h-3.5" /> Jugador
         </button>
@@ -296,12 +296,12 @@ export function PlanillaPartidaEditor({
           return (
             <div
               key={row.key}
-              className="flex flex-col sm:flex-row gap-2 bg-brand-surface-alt p-2.5 rounded-lg border border-brand-border items-center"
+              className="flex flex-col sm:flex-row gap-2 bg-black/45 p-2.5 rounded-lg border border-white/10 items-center"
             >
               <select
                 value={row.rol}
                 onChange={(e) => updateRow(side, row.key, { rol: e.target.value })}
-                className="w-full sm:w-16 bg-brand-surface border border-brand-border rounded text-xs text-brand-cream py-1.5 px-1 font-bold text-center"
+                className="w-full sm:w-16 bg-black/65 border border-white/15 rounded text-xs font-mono text-brand-cream py-1.5 px-1 font-bold text-center"
               >
                 <option value="TOP">TOP</option>
                 <option value="JUNGLE">JGL</option>
@@ -316,7 +316,7 @@ export function PlanillaPartidaEditor({
                   setChampSearch('')
                   setModalTarget({ side, rowKey: row.key })
                 }}
-                className="w-11 h-11 relative group shrink-0 rounded border border-brand-border overflow-hidden hover:border-brand-cream"
+                className="w-11 h-11 relative group shrink-0 rounded border border-white/15 overflow-hidden hover:border-brand-cream"
                 title="Elegir campeón"
               >
                 <img
@@ -332,7 +332,7 @@ export function PlanillaPartidaEditor({
                   onChange={(e) =>
                     updateRow(side, row.key, { jugador_id: e.target.value })
                   }
-                  className="w-full bg-brand-surface border border-brand-border rounded px-2 py-1 text-xs text-brand-cream"
+                  className="w-full bg-black/65 border border-white/15 rounded px-2 py-1 text-xs text-brand-cream"
                 >
                   <option value="">Seleccionar jugador...</option>
                   <option value="NEW">+ Nuevo Suplente</option>
@@ -355,47 +355,47 @@ export function PlanillaPartidaEditor({
                       updateRow(side, row.key, { nombre_nuevo: e.target.value })
                     }
                     placeholder="Nombre Invocador#TAG"
-                    className="w-full bg-brand-surface border border-brand-border rounded px-2 py-1 text-xs text-brand-cream"
+                    className="w-full bg-black/65 border border-white/15 rounded px-2 py-1 text-xs text-brand-cream"
                   />
                 )}
               </div>
 
               <div className="grid grid-cols-5 gap-1 w-full sm:w-auto">
                 <div>
-                  <div className="text-[9px] text-center text-brand-cream-muted">K</div>
+                  <div className="text-[9px] text-center font-mono text-brand-cream-muted">K</div>
                   <input
                     type="number"
                     value={row.kills}
                     onChange={(e) =>
                       updateRow(side, row.key, { kills: Number(e.target.value) })
                     }
-                    className="w-full sm:w-10 bg-brand-surface border border-brand-border rounded text-center text-emerald-300 font-bold text-xs py-1"
+                    className="w-full sm:w-10 bg-black/65 border border-white/15 rounded text-center text-emerald-300 font-bold text-xs py-1"
                   />
                 </div>
                 <div>
-                  <div className="text-[9px] text-center text-brand-cream-muted">D</div>
+                  <div className="text-[9px] text-center font-mono text-brand-cream-muted">D</div>
                   <input
                     type="number"
                     value={row.deaths}
                     onChange={(e) =>
                       updateRow(side, row.key, { deaths: Number(e.target.value) })
                     }
-                    className="w-full sm:w-10 bg-brand-surface border border-brand-border rounded text-center text-brand-cream-bright font-bold text-xs py-1"
+                    className="w-full sm:w-10 bg-black/65 border border-white/15 rounded text-center text-rose-300 font-bold text-xs py-1"
                   />
                 </div>
                 <div>
-                  <div className="text-[9px] text-center text-brand-cream-muted">A</div>
+                  <div className="text-[9px] text-center font-mono text-brand-cream-muted">A</div>
                   <input
                     type="number"
                     value={row.assists}
                     onChange={(e) =>
                       updateRow(side, row.key, { assists: Number(e.target.value) })
                     }
-                    className="w-full sm:w-10 bg-brand-surface border border-brand-border rounded text-center text-amber-200 font-bold text-xs py-1"
+                    className="w-full sm:w-10 bg-black/65 border border-white/15 rounded text-center text-amber-200 font-bold text-xs py-1"
                   />
                 </div>
                 <div>
-                  <div className="text-[9px] text-center text-brand-cream-muted">CS/m</div>
+                  <div className="text-[9px] text-center font-mono text-brand-cream-muted">CS/m</div>
                   <input
                     type="number"
                     step="0.1"
@@ -403,11 +403,11 @@ export function PlanillaPartidaEditor({
                     onChange={(e) =>
                       updateRow(side, row.key, { cs: Number(e.target.value) })
                     }
-                    className="w-full sm:w-12 bg-brand-surface border border-brand-border rounded text-center text-brand-cream text-xs py-1"
+                    className="w-full sm:w-12 bg-black/65 border border-white/15 rounded text-center text-brand-cream text-xs py-1"
                   />
                 </div>
                 <div>
-                  <div className="text-[9px] text-center text-brand-cream-muted">DMG/m</div>
+                  <div className="text-[9px] text-center font-mono text-brand-cream-muted">DMG/m</div>
                   <input
                     type="number"
                     step="1"
@@ -415,7 +415,7 @@ export function PlanillaPartidaEditor({
                     onChange={(e) =>
                       updateRow(side, row.key, { dmg: Number(e.target.value) })
                     }
-                    className="w-full sm:w-12 bg-brand-surface border border-brand-border rounded text-center text-brand-cream text-xs py-1"
+                    className="w-full sm:w-12 bg-black/65 border border-white/15 rounded text-center text-brand-cream text-xs py-1"
                   />
                 </div>
               </div>
@@ -450,34 +450,34 @@ export function PlanillaPartidaEditor({
       )}
 
       {(!partida.equipo_azul_id || !partida.equipo_rojo_id) && (
-        <div className="p-4 rounded-xl border border-brand-cream/40 bg-brand-surface-alt text-brand-cream text-sm">
+        <div className="p-4 rounded-lg border border-amber-400/40 bg-amber-950/40 text-amber-100 text-xs font-mono">
           Esta partida todavía tiene al menos un equipo sin definir. Asígnalos en &quot;Editar
-          Configuración&quot; antes de cargar resultados.
+          Partida&quot; antes de cargar resultados.
         </div>
       )}
 
-      <div className="bg-brand-surface rounded-xl border border-brand-border p-6">
+      <div className="bg-[#110809]/85 backdrop-blur-2xl clip-slash border border-brand-cream/20 p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-brand-cream-muted text-xs font-bold mb-2 uppercase">
+            <label className="block text-brand-cream-muted text-[10px] font-mono font-bold mb-2 uppercase tracking-[0.2em]">
               Duración (Minutos)
             </label>
             <input
               type="number"
               value={duracionMinutos}
               onChange={(e) => setDuracionMinutos(Number(e.target.value))}
-              className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-3 text-brand-cream focus:outline-none focus:border-brand-cream"
+              className="w-full bg-black/55 border border-white/15 rounded p-3 text-brand-cream focus:outline-none focus:border-brand-cream"
             />
           </div>
 
           <div>
-            <label className="block text-brand-cream-muted text-xs font-bold mb-2 uppercase">
+            <label className="block text-brand-cream-muted text-[10px] font-mono font-bold mb-2 uppercase tracking-[0.2em]">
               Equipo Ganador
             </label>
             <select
               value={ganadorId}
               onChange={(e) => setGanadorId(e.target.value)}
-              className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-3 text-brand-cream font-bold focus:outline-none focus:border-brand-cream"
+              className="w-full bg-black/55 border border-white/15 rounded p-3 text-brand-cream font-bold focus:outline-none focus:border-brand-cream"
             >
               <option value="">-- Seleccionar Ganador --</option>
               {partida.equipo_azul && (
@@ -496,9 +496,9 @@ export function PlanillaPartidaEditor({
       </div>
 
       {riotConfigured && (
-        <div className="bg-brand-surface rounded-xl border border-brand-border p-4 flex flex-col sm:flex-row gap-3 items-end">
+        <div className="bg-[#110809]/85 backdrop-blur-2xl clip-slash-sm border border-white/15 p-4 flex flex-col sm:flex-row gap-3 items-end">
           <div className="flex-1 w-full">
-            <label className="block text-brand-cream-muted text-xs font-bold uppercase mb-1.5">
+            <label className="block text-brand-cream-muted text-[10px] font-mono font-bold uppercase tracking-[0.2em] mb-1.5">
               Importación opcional por Riot Match ID
             </label>
             <input
@@ -506,14 +506,14 @@ export function PlanillaPartidaEditor({
               value={riotMatchId}
               onChange={(e) => setRiotMatchId(e.target.value)}
               placeholder="Ej: LA2_1234567890"
-              className="w-full bg-brand-surface-alt border border-brand-border rounded-lg px-3 py-2 text-sm text-brand-cream"
+              className="w-full bg-black/55 border border-white/15 rounded px-3 py-2 text-sm text-brand-cream"
             />
           </div>
           <button
             type="button"
             disabled={importingRiot}
             onClick={handleImportRiot}
-            className="bg-brand-surface-alt hover:bg-brand-border text-brand-cream font-bold px-4 py-2 rounded-lg border border-brand-border text-sm inline-flex items-center gap-2 disabled:opacity-50"
+            className="bg-black/55 hover:bg-white/10 text-brand-cream font-mono font-bold uppercase px-4 py-2 rounded border border-white/15 text-xs inline-flex items-center gap-2 disabled:opacity-50"
           >
             <UploadCloud className="w-4 h-4" />
             {importingRiot ? 'Importando...' : 'Importar de Riot'}
@@ -543,7 +543,7 @@ export function PlanillaPartidaEditor({
           type="button"
           disabled={saving || !partida.equipo_azul_id || !partida.equipo_rojo_id}
           onClick={handleSave}
-          className="bg-brand-cream hover:bg-brand-cream-bright disabled:opacity-50 text-brand-surface-alt font-black uppercase tracking-wider text-sm py-3 px-8 rounded-lg inline-flex items-center gap-2 shadow-lg"
+          className="bg-brand-cream hover:bg-brand-cream-bright disabled:opacity-50 text-brand-surface-alt font-black uppercase tracking-[0.16em] text-xs sm:text-sm py-3.5 px-8 clip-slash-sm inline-flex items-center gap-2 shadow-[0_0_24px_rgba(245,240,235,0.22)]"
         >
           <Save className="w-4 h-4" />
           {saving ? 'Guardando...' : 'Guardar Resultados y Avanzar Bracket'}
@@ -551,9 +551,9 @@ export function PlanillaPartidaEditor({
       </div>
 
       {modalTarget && (
-        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-          <div className="bg-brand-surface w-full max-w-4xl h-[80vh] rounded-2xl flex flex-col border border-brand-border shadow-2xl">
-            <div className="p-4 border-b border-brand-border flex justify-between items-center bg-brand-surface-alt rounded-t-2xl gap-4">
+        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-[#110809] w-full max-w-4xl h-[80vh] clip-slash flex flex-col border border-brand-cream/25 shadow-2xl">
+            <div className="p-4 border-b border-white/10 flex justify-between items-center bg-black/55 gap-4">
               <div className="relative flex-1 max-w-sm">
                 <Search className="w-4 h-4 text-brand-cream-muted absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -562,7 +562,7 @@ export function PlanillaPartidaEditor({
                   value={champSearch}
                   onChange={(e) => setChampSearch(e.target.value)}
                   placeholder="Buscar campeón..."
-                  className="w-full bg-brand-surface border border-brand-border rounded-lg pl-9 pr-3 py-2 text-sm text-brand-cream focus:outline-none focus:border-brand-cream"
+                  className="w-full bg-black/65 border border-white/15 rounded pl-9 pr-3 py-2 text-sm text-brand-cream focus:outline-none focus:border-brand-cream"
                 />
               </div>
               <button

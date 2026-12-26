@@ -4,6 +4,15 @@ import { useActionState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Save } from 'lucide-react'
 import { createTorneoAction, type TorneoFormState } from '@/actions/torneos'
+import {
+  ADMIN_ALERT_ERROR,
+  ADMIN_BACK_BTN,
+  ADMIN_BTN_PRIMARY,
+  ADMIN_CARD_HUD,
+  ADMIN_INPUT_HUD,
+  ADMIN_LABEL_HUD,
+  ADMIN_SELECT_HUD,
+} from '@/components/admin/admin-styles'
 
 const initialState: TorneoFormState = {}
 
@@ -12,82 +21,55 @@ export default function CrearTorneoPage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      <div className="flex items-center gap-3">
-        <Link
-          href="/admin/torneos"
-          className="p-2 rounded-lg bg-brand-surface border border-brand-border text-brand-cream-muted hover:text-brand-cream-bright"
-        >
+      <div className="flex items-center gap-3.5">
+        <Link href="/admin?tab=torneos" className={ADMIN_BACK_BTN}>
           <ArrowLeft className="w-4 h-4" />
         </Link>
-        <h1 className="text-2xl font-black uppercase italic text-brand-cream-bright">
-          Crear Torneo
-        </h1>
+        <div>
+          <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-brand-cream-muted">
+            Torneos // Nueva Edición
+          </p>
+          <h1 className="font-display text-3xl uppercase text-brand-cream-bright leading-none">
+            Crear Torneo
+          </h1>
+        </div>
       </div>
 
-      <form
-        action={formAction}
-        className="bg-brand-surface border border-brand-border rounded-xl p-6 space-y-5"
-      >
-        {state.error && (
-          <div className="p-3 rounded-lg bg-brand-surface-alt border border-brand-cream text-brand-cream-bright text-sm">
-            {state.error}
-          </div>
-        )}
+      <form action={formAction} className={`${ADMIN_CARD_HUD} p-6 space-y-5`}>
+        {state.error && <div className={ADMIN_ALERT_ERROR}>{state.error}</div>}
 
         <div>
-          <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-            Nombre del Torneo *
-          </label>
+          <label className={ADMIN_LABEL_HUD}>Nombre del Torneo *</label>
           <input
             type="text"
             name="nombre"
             required
             placeholder="Ej: Copa Punilla Deers - Edición 2027"
-            className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-3 text-brand-cream focus:outline-none focus:border-brand-cream"
+            className={ADMIN_INPUT_HUD}
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-            Descripción
-          </label>
+          <label className={ADMIN_LABEL_HUD}>Descripción</label>
           <textarea
             name="descripcion"
             rows={3}
-            className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-3 text-brand-cream focus:outline-none focus:border-brand-cream"
+            className={ADMIN_INPUT_HUD}
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-              Fecha Inicio
-            </label>
-            <input
-              type="date"
-              name="fecha_inicio"
-              className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-2.5 text-brand-cream text-sm"
-            />
+            <label className={ADMIN_LABEL_HUD}>Fecha Inicio</label>
+            <input type="date" name="fecha_inicio" className={ADMIN_INPUT_HUD} />
           </div>
           <div>
-            <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-              Fecha Fin
-            </label>
-            <input
-              type="date"
-              name="fecha_fin"
-              className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-2.5 text-brand-cream text-sm"
-            />
+            <label className={ADMIN_LABEL_HUD}>Fecha Fin</label>
+            <input type="date" name="fecha_fin" className={ADMIN_INPUT_HUD} />
           </div>
           <div>
-            <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-              Estado
-            </label>
-            <select
-              name="estado"
-              defaultValue="PROXIMO"
-              className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-2.5 text-brand-cream text-sm"
-            >
+            <label className={ADMIN_LABEL_HUD}>Estado</label>
+            <select name="estado" defaultValue="PROXIMO" className={ADMIN_SELECT_HUD}>
               <option value="PROXIMO">Próximo</option>
               <option value="EN_CURSO">En Curso</option>
               <option value="FINALIZADO">Finalizado</option>
@@ -95,30 +77,39 @@ export default function CrearTorneoPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 items-end">
           <div>
-            <label className="block text-xs font-bold uppercase text-brand-cream-muted mb-2">
-              Precio de Inscripción (ARS)
-            </label>
+            <label className={ADMIN_LABEL_HUD}>Precio de Inscripción (ARS)</label>
             <input
               type="number"
               name="precio_inscripcion"
               min="0"
               step="100"
-              defaultValue="0"
+              defaultValue="15000"
               placeholder="Ej: 15000"
-              className="w-full bg-brand-surface-alt border border-brand-border rounded-lg p-2.5 text-brand-cream text-sm"
+              className={ADMIN_INPUT_HUD}
             />
-            <p className="text-[11px] text-brand-cream-muted mt-1">
+            <p className="text-[10px] font-mono text-brand-cream-muted mt-1">
               Dejá en 0 para inscripción sin cargo.
             </p>
           </div>
+
+          <label className="flex items-center gap-2.5 p-3 rounded border border-white/10 bg-black/40 text-xs font-mono text-brand-cream cursor-pointer select-none">
+            <input
+              type="checkbox"
+              name="inscripciones_abiertas"
+              value="true"
+              defaultChecked
+              className="accent-[#e1d9d4]"
+            />
+            <span>Abrir inscripciones en /inscripcion</span>
+          </label>
         </div>
 
         <button
           type="submit"
           disabled={pending}
-          className="w-full bg-brand-cream hover:bg-brand-cream-bright disabled:opacity-50 text-brand-surface-alt font-black uppercase tracking-wider text-sm py-3 rounded-lg inline-flex items-center justify-center gap-2"
+          className={`${ADMIN_BTN_PRIMARY} w-full py-3`}
         >
           <Save className="w-4 h-4" />
           {pending ? 'Creando...' : 'Crear y Configurar Equipos'}

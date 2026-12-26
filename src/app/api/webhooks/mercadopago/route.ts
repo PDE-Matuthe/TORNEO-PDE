@@ -144,6 +144,7 @@ export async function POST(request: NextRequest) {
     }
 
     revalidatePath('/inscripcion')
+    revalidatePath('/admin')
     revalidatePath('/admin/inscripciones')
 
     return NextResponse.json({

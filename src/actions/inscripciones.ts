@@ -421,6 +421,7 @@ export async function submitInscripcionAction(
         .eq('id', inscripcionId)
 
       revalidatePath('/inscripcion')
+      revalidatePath('/admin')
       revalidatePath('/admin/inscripciones')
       return {
         pendingPayment: true,
@@ -436,6 +437,7 @@ export async function submitInscripcionAction(
         .eq('id', inscripcionId)
 
       revalidatePath('/inscripcion')
+      revalidatePath('/admin')
       revalidatePath('/admin/inscripciones')
       return {
         inscripcionId,
@@ -631,6 +633,7 @@ export async function aprobarInscripcionAction(
     return { error: res.error || 'No se pudo aprobar la inscripción.' }
   }
 
+  revalidatePath('/admin')
   revalidatePath('/admin/inscripciones')
   revalidatePath('/inscripcion')
   revalidatePath('/equipos')
@@ -669,6 +672,7 @@ export async function rechazarInscripcionAction(
     return { error: `Error al rechazar la inscripción: ${error.message}` }
   }
 
+  revalidatePath('/admin')
   revalidatePath('/admin/inscripciones')
   revalidatePath('/inscripcion')
   return { success: 'Inscripción marcada como rechazada.' }

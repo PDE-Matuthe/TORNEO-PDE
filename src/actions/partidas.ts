@@ -190,10 +190,10 @@ export async function updatePosicionBracketAction(
   revalidateTorneoPages(data?.torneo_id)
 
   const params = new URLSearchParams()
+  params.set('tab', 'partidas')
   if (torneoActual && torneoActual !== 'todos') params.set('torneo', torneoActual)
   if (faseActual && faseActual !== 'todas') params.set('fase', faseActual)
-  const qs = params.toString()
-  redirect(qs ? `/admin/partidas?${qs}` : '/admin/partidas')
+  redirect(`/admin?${params.toString()}`)
 }
 
 export async function deletePartidaAction(partidaId: string) {
