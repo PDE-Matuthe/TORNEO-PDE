@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Mail } from 'lucide-react'
 
 export function Footer() {
@@ -83,7 +84,15 @@ export function Footer() {
         </div>
 
         <div className="border-t border-brand-border pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-brand-cream-muted">
-          <p>&copy; {new Date().getFullYear()} Torneo PDE. Todos los derechos reservados.</p>
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
+            <p>&copy; {new Date().getFullYear()} Torneo PDE. Todos los derechos reservados.</p>
+            <Link href="/privacidad" className="hover:text-brand-cream-bright underline underline-offset-2">
+              Privacidad
+            </Link>
+            <Link href="/terminos" className="hover:text-brand-cream-bright underline underline-offset-2">
+              Términos
+            </Link>
+          </div>
           <p className="bg-brand-surface-alt px-4 py-2 rounded-full border border-brand-border text-brand-cream">
             Punilla Deers Esports — Edición Oficial
           </p>
