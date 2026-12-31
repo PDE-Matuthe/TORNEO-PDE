@@ -213,7 +213,13 @@ export function ClipsContestBanner({ clips }: { clips: ViralClip[] }) {
 /**
  * Muro / grilla de clips aprobados (para la página dedicada `/clips`).
  */
-export function ClipsWallSection({ clips }: { clips: ViralClip[] }) {
+export function ClipsWallSection({
+  clips,
+  submitSlot,
+}: {
+  clips: ViralClip[]
+  submitSlot?: React.ReactNode
+}) {
   const [category, setCategory] = useState<'Todas' | ClipCategory>('Todas')
   const [query, setQuery] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
@@ -284,6 +290,9 @@ export function ClipsWallSection({ clips }: { clips: ViralClip[] }) {
             />
           </div>
         </div>
+
+        {/* Formulario de subida de clip (usuarios registrados) */}
+        {submitSlot}
 
         {/* Filtro por categoría */}
         <div className="flex flex-wrap items-center gap-2">

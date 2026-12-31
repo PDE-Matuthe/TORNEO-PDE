@@ -4,6 +4,7 @@ import { isDatabaseConfigured } from '@/lib/env'
 import { isAdminUser } from '@/lib/local-db/auth-constants'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { getTorneoActivo } from '@/lib/queries/torneos'
+import { getAllClipsFromDb } from '@/actions/clips'
 import { AdminSidebar } from '@/components/AdminSidebar'
 import { SetupNotice } from '@/components/SetupNotice'
 
@@ -35,7 +36,11 @@ export default async function AdminLayout({
     redirect('/')
   }
 
-  const torneoActivo = await getTorneoActivo()
+  const [torneoActivo, allClips] = await Promise.all([
+    getTorneoActivo(),
+    getAllClipsFromDb(),
+  ])
+  const pendingClips = allClips.filter((c) => c.estado === 'PENDIENTE').length
   let pendingInscripciones = 0
   let paidPendingInscripciones = 0
 
@@ -91,6 +96,7 @@ export default async function AdminLayout({
         <AdminSidebar
           pendingInscripciones={pendingInscripciones}
           paidPendingInscripciones={paidPendingInscripciones}
+          pendingClips={pendingClips}
           adminName={adminName}
           torneoNombre={torneoActivo?.nombre ?? null}
         />

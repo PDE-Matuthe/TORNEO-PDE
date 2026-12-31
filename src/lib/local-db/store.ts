@@ -36,6 +36,7 @@ export function readLocalDb(): LocalDbSchema {
     predicciones: parsed.predicciones ?? [],
     inscripciones,
     inscripcion_jugadores: parsed.inscripcion_jugadores ?? [],
+    clips: parsed.clips ?? [],
     usuarios_locales: parsed.usuarios_locales ?? [],
   }
 }

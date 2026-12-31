@@ -297,6 +297,20 @@ function applyInsertDefaults(table: TableName, input: RowRecord): RowRecord {
         rango_actual: input.rango_actual ?? null,
         orden: Number(input.orden ?? 1),
       }
+    case 'clips':
+      return {
+        id: input.id ?? crypto.randomUUID(),
+        user_id: input.user_id ?? null,
+        titulo: input.titulo ?? '',
+        creador_handle: input.creador_handle ?? '',
+        plataforma: input.plataforma ?? 'TikTok',
+        categoria: input.categoria ?? 'Copa PDE',
+        url: input.url ?? '',
+        thumbnail_url: input.thumbnail_url ?? null,
+        vistas_reportadas: Number(input.vistas_reportadas ?? 0),
+        estado: input.estado ?? 'PENDIENTE',
+        created_at: input.created_at ?? nowIso,
+      }
   }
 }
 

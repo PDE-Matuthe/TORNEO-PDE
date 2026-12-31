@@ -12,12 +12,14 @@ import {
   TicketCheck,
   Trophy,
   UserCheck,
+  Video,
 } from 'lucide-react'
 import { logoutAction } from '@/actions/auth'
 
 interface AdminSidebarProps {
   pendingInscripciones?: number
   paidPendingInscripciones?: number
+  pendingClips?: number
   adminName?: string
   torneoNombre?: string | null
 }
@@ -29,11 +31,13 @@ const NAV_ITEMS = [
   { href: '/admin?tab=torneos', tab: 'torneos', label: 'Torneos', icon: Trophy },
   { href: '/admin?tab=equipos', tab: 'equipos', label: 'Equipos & Rosters', icon: Shield },
   { href: '/admin?tab=jugadores', tab: 'jugadores', label: 'Jugadores', icon: UserCheck },
+  { href: '/admin?tab=clips', tab: 'clips', label: 'Clips', icon: Video },
 ] as const
 
 export function AdminSidebar({
   pendingInscripciones = 0,
   paidPendingInscripciones = 0,
+  pendingClips = 0,
   adminName = 'Staff PDE',
   torneoNombre = null,
 }: AdminSidebarProps) {
@@ -94,6 +98,7 @@ export function AdminSidebar({
           const active = isItemActive(item.tab)
           const Icon = item.icon
           const showBadge = item.tab === 'inscripciones' && pendingInscripciones > 0
+          const showClipBadge = item.tab === 'clips' && pendingClips > 0
 
           return (
             <Link
@@ -128,6 +133,19 @@ export function AdminSidebar({
                   }
                 >
                   {pendingInscripciones}
+                </span>
+              )}
+
+              {showClipBadge && (
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[9px] font-mono font-black shrink-0 ${
+                    active
+                      ? 'bg-brand-surface-alt text-brand-cream'
+                      : 'bg-amber-500/25 border border-amber-400/50 text-amber-200 animate-pulse'
+                  }`}
+                  title={`${pendingClips} clips esperando aprobación`}
+                >
+                  {pendingClips}
                 </span>
               )}
             </Link>

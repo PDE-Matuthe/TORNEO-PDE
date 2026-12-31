@@ -11,6 +11,7 @@ import { getAllJugadores } from '@/lib/queries/jugadores'
 import { isRiotApiConfigured } from '@/lib/services/riot'
 import { isMercadoPagoConfigured } from '@/lib/services/mercadopago'
 import { isLocalDbEnabled } from '@/lib/env'
+import { getAllClipsFromDb } from '@/actions/clips'
 import {
   AdminCommandCenter,
   type AdminInscripcionItem,
@@ -26,6 +27,7 @@ const VALID_TABS: AdminTab[] = [
   'torneos',
   'equipos',
   'jugadores',
+  'clips',
 ]
 
 export default async function AdminDashboardPage({
@@ -44,7 +46,7 @@ export default async function AdminDashboardPage({
     tab && VALID_TABS.includes(tab as AdminTab) ? (tab as AdminTab) : 'resumen'
 
   const supabase = await createSupabaseServerClient()
-  const [counts, torneoActivo, torneos, partidas, equipos, jugadores] =
+  const [counts, torneoActivo, torneos, partidas, equipos, jugadores, clips] =
     await Promise.all([
       getGlobalCounts(),
       getTorneoActivo(),
@@ -52,6 +54,7 @@ export default async function AdminDashboardPage({
       getAllPartidas({ torneoId: 'todos', fase: 'todas' }),
       getAllEquipos(),
       getAllJugadores(),
+      getAllClipsFromDb(),
     ])
 
   let inscripciones: AdminInscripcionItem[] = []
@@ -84,6 +87,7 @@ export default async function AdminDashboardPage({
         partidas={partidas}
         equipos={equipos}
         jugadores={jugadores}
+        clips={clips}
         counts={counts}
         integrations={{
           localDb: isLocalDbEnabled(),

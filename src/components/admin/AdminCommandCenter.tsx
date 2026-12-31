@@ -20,6 +20,7 @@ import {
   Trophy,
   UserCheck,
   Users,
+  Video,
 } from 'lucide-react'
 import type {
   Equipo,
@@ -39,6 +40,8 @@ import { deleteEquipoAction } from '@/actions/equipos'
 import { deleteJugadorAction } from '@/actions/jugadores'
 import { deletePartidaAction, updatePosicionBracketAction } from '@/actions/partidas'
 import { InscripcionAdminActions } from '@/components/admin/InscripcionAdminActions'
+import { ClipAdminActions } from '@/components/admin/ClipAdminActions'
+import type { ClipDbRow } from '@/actions/clips'
 import {
   ADMIN_ALERT_ERROR,
   ADMIN_ALERT_SUCCESS,
@@ -57,6 +60,7 @@ export type AdminTab =
   | 'torneos'
   | 'equipos'
   | 'jugadores'
+  | 'clips'
 
 export interface AdminInscripcionItem {
   id: string
@@ -95,6 +99,7 @@ interface AdminCommandCenterProps {
   partidas: PartidaConEquipos[]
   equipos: Equipo[]
   jugadores: JugadorConEquipo[]
+  clips: ClipDbRow[]
   counts: {
     torneos: number
     equipos: number
@@ -116,6 +121,7 @@ const VALID_TABS: AdminTab[] = [
   'torneos',
   'equipos',
   'jugadores',
+  'clips',
 ]
 
 function normalizeTab(raw: string | null | undefined, fallback: AdminTab): AdminTab {
@@ -149,6 +155,7 @@ export function AdminCommandCenter({
   partidas,
   equipos,
   jugadores,
+  clips,
   counts,
   integrations,
 }: AdminCommandCenterProps) {
@@ -356,6 +363,14 @@ export function AdminCommandCenter({
     { id: 'torneos', code: '04', label: 'Torneos', icon: Trophy },
     { id: 'equipos', code: '05', label: 'Equipos', icon: Shield },
     { id: 'jugadores', code: '06', label: 'Jugadores', icon: UserCheck },
+    {
+      id: 'clips',
+      code: '07',
+      label: 'Clips',
+      icon: Video,
+      badge: clips.filter((c) => c.estado === 'PENDIENTE').length || undefined,
+      badgeTone: 'amber',
+    },
   ]
 
   return (
@@ -1452,6 +1467,75 @@ export function AdminCommandCenter({
               </div>
             )}
           </div>
+        </section>
+      )}
+      {/* ===================== TAB 07: CLIPS ===================== */}
+      {activeTab === 'clips' && (
+        <section className="space-y-4 animate-slash-in">
+          <div className={`${ADMIN_CARD_SM_HUD} p-4 flex flex-wrap items-center justify-between gap-3`}>
+            <div>
+              <h2 className="font-display text-2xl uppercase text-brand-cream-bright leading-none">
+                Moderación de Clips
+              </h2>
+              <p className="text-[11px] font-mono text-brand-cream-muted mt-1">
+                Aprobá los clips enviados por usuarios registrados para que aparezcan en /clips.
+              </p>
+            </div>
+            <Link href="/clips" className={ADMIN_BTN_SECONDARY}>
+              <Video className="w-3.5 h-3.5" />
+              <span>Ver Muro Público</span>
+            </Link>
+          </div>
+
+          {clips.length === 0 ? (
+            <div className={`${ADMIN_CARD_SM_HUD} p-10 text-center text-sm font-mono text-brand-cream-muted`}>
+              Todavía no hay clips enviados por usuarios.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {clips.map((clip) => (
+                <article
+                  key={clip.id}
+                  className={`${ADMIN_CARD_HUD} p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-brand-cream-bright truncate">
+                        {clip.titulo}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded border text-[9px] font-mono font-bold uppercase ${
+                          clip.estado === 'PENDIENTE'
+                            ? 'bg-amber-950/75 border-amber-400/50 text-amber-200'
+                            : clip.estado === 'RECHAZADO'
+                              ? 'bg-rose-950/75 border-rose-500/45 text-rose-200'
+                              : 'bg-emerald-950/75 border-emerald-400/50 text-emerald-200'
+                        }`}
+                      >
+                        {clip.estado}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-brand-cream-muted">
+                      <span>{clip.creador_handle}</span>
+                      <span>{clip.plataforma}</span>
+                      <span>{clip.categoria}</span>
+                      <span>{clip.vistas_reportadas} vistas</span>
+                      <a
+                        href={clip.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-brand-cream underline underline-offset-2 truncate max-w-[260px]"
+                      >
+                        {clip.url}
+                      </a>
+                    </div>
+                  </div>
+
+                  <ClipAdminActions clipId={clip.id} estado={clip.estado} />
+                </article>
+              ))}
+            </div>
+          )}
         </section>
       )}
     </div>

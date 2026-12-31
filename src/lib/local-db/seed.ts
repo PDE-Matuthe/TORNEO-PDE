@@ -18,6 +18,22 @@ export interface TorneoEquipoRow {
   fecha_inscripcion: string
 }
 
+import type { ClipCategory, ClipPlatform, ClipStatus } from '@/lib/clips-data'
+
+export interface LocalClipRow {
+  id: string
+  user_id: string | null
+  titulo: string
+  creador_handle: string
+  plataforma: ClipPlatform
+  categoria: ClipCategory
+  url: string
+  thumbnail_url: string | null
+  vistas_reportadas: number
+  estado: 'PENDIENTE' | ClipStatus | 'RECHAZADO'
+  created_at: string
+}
+
 export interface LocalUserRow {
   id: string
   email: string
@@ -39,6 +55,7 @@ export interface LocalDbSchema {
   predicciones: Prediccion[]
   inscripciones: InscripcionRow[]
   inscripcion_jugadores: InscripcionJugadorRow[]
+  clips: LocalClipRow[]
   usuarios_locales: LocalUserRow[]
 }
 
@@ -595,6 +612,7 @@ export function createSeedData(): LocalDbSchema {
     predicciones,
     inscripciones: [],
     inscripcion_jugadores: [],
+    clips: [],
     usuarios_locales: [],
   }
 }
