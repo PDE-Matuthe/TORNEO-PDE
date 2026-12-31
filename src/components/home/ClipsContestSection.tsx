@@ -16,7 +16,6 @@ import {
 } from 'lucide-react'
 import {
   CLIP_CATEGORIES,
-  CLIP_CONTEST_CONFIG,
   CLIP_RULES_PLACEHOLDERS,
   formatViewsAR,
   type ClipCategory,
@@ -38,15 +37,6 @@ function statusStyle(status: ClipStatus): string {
  * Bloque principal gigantesco + contenedor de bases y condiciones (para el index `/`).
  */
 export function ClipsContestBanner({ clips }: { clips: ViralClip[] }) {
-  const recordClip = useMemo(() => {
-    if (clips.length === 0) return null
-    return [...clips].sort((a, b) => b.vistasReportadas - a.vistasReportadas)[0]
-  }, [clips])
-
-  const recordPct = recordClip
-    ? Math.min(100, Math.round((recordClip.vistasReportadas / CLIP_CONTEST_CONFIG.metaVistas) * 100))
-    : 0
-
   return (
     <section
       id="concurso-clips"
@@ -82,8 +72,7 @@ export function ClipsContestBanner({ clips }: { clips: ViralClip[] }) {
             $100K
           </div>
 
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
-            <div className="lg:col-span-8 space-y-6">
+          <div className="relative z-10 max-w-4xl space-y-6">
               <h2 className="font-display text-5xl sm:text-7xl lg:text-[84px] uppercase tracking-tight leading-[0.88] text-brand-cream-bright drop-shadow-[0_10px_30px_rgba(0,0,0,0.85)]">
                 ¡GANÁ <span className="text-outline-cream">$100.000</span> CON UN CLIP!
               </h2>
@@ -128,53 +117,6 @@ export function ClipsContestBanner({ clips }: { clips: ViralClip[] }) {
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
-            </div>
-
-            {/* Carrera en vivo hacia 150.000 vistas */}
-            <div className="lg:col-span-4 bg-black/55 border border-white/15 clip-slash p-6 space-y-5">
-              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.22em]">
-                <span className="inline-flex items-center gap-1.5 text-brand-cream font-bold">
-                  <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                  CARRERA EN VIVO
-                </span>
-                <span className="text-brand-cream-muted">META: 150K</span>
-              </div>
-
-              <div className="space-y-1">
-                <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand-cream-muted">
-                  Récord actual reportado
-                </div>
-                <div className="font-display text-4xl sm:text-5xl text-brand-cream-bright leading-none">
-                  {recordClip ? formatViewsAR(recordClip.vistasReportadas) : '0'}
-                  <span className="text-lg font-mono text-brand-cream-muted ml-2">vistas</span>
-                </div>
-                {recordClip && (
-                  <p className="text-xs font-mono text-emerald-300 truncate">
-                    {recordClip.creadorHandle} · {recordClip.plataforma}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="h-2.5 w-full bg-white/10 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-[#8f1418] via-red-500 to-brand-cream shadow-[0_0_16px_rgba(245,240,235,0.55)] transition-all duration-500"
-                    style={{ width: `${Math.max(recordClip ? 4 : 0, recordPct)}%` }}
-                  />
-                </div>
-                <div className="flex justify-between text-[10px] font-mono text-brand-cream-muted">
-                  <span>{recordPct}% completado</span>
-                  <span>150.000 vistas</span>
-                </div>
-              </div>
-
-              <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-brand-cream-muted">
-                <span>Premio único</span>
-                <span className="text-brand-cream-bright font-black text-sm">
-                  {CLIP_CONTEST_CONFIG.premioLabel}
-                </span>
-              </div>
-            </div>
           </div>
         </div>
 
