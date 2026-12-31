@@ -103,7 +103,7 @@ export function CaptainHoloCard({
             ? 'transform 90ms ease-out'
             : 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className={`relative rounded-xl overflow-hidden border backdrop-blur-xl p-5 shadow-[0_24px_65px_rgba(0,0,0,0.75)] transition-colors duration-300 ${
+        className={`relative rounded-xl overflow-hidden border backdrop-blur-xl p-4 sm:p-5 shadow-[0_24px_65px_rgba(0,0,0,0.75)] transition-colors duration-300 ${
           isError
             ? 'bg-[#1a0608]/90 border-rose-500/70 shadow-rose-950/50'
             : isSuccess || isReady
@@ -224,7 +224,7 @@ export function CaptainHoloCard({
           </div>
 
           {/* Fila de Riot ID +Correo / Torneo */}
-          <div className="grid grid-cols-2 gap-2.5 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
             <div
               className={`rounded-lg p-2.5 bg-black/45 border transition-colors ${
                 focusedField === 'riot_id'

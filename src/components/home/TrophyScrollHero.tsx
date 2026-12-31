@@ -501,12 +501,12 @@ export function TrophyScrollHero({
         <div
           ref={callout1Ref}
           style={{ opacity: 0 }}
-          className="absolute left-6 sm:left-12 bottom-24 z-20 max-w-sm pointer-events-none"
+          className="absolute left-4 right-4 sm:right-auto sm:left-12 bottom-20 sm:bottom-24 z-20 max-w-sm pointer-events-none"
         >
-          <div className="font-mono text-[11px] font-bold uppercase tracking-[0.28em] text-brand-cream-muted mb-2">
+          <div className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.28em] text-brand-cream-muted mb-1.5 sm:mb-2">
             01 // OCTAVOS BO1
           </div>
-          <h2 className="font-display text-3xl sm:text-5xl uppercase text-brand-cream-bright leading-none">
+          <h2 className="font-display text-2xl sm:text-5xl uppercase text-brand-cream-bright leading-none drop-shadow-[0_6px_18px_rgba(0,0,0,0.85)]">
             16 ESCUADRAS. UNA SOLA OPORTUNIDAD.
           </h2>
         </div>
@@ -514,19 +514,19 @@ export function TrophyScrollHero({
         <div
           ref={callout2Ref}
           style={{ opacity: 0 }}
-          className="absolute right-6 sm:right-12 bottom-24 z-20 max-w-sm text-right pointer-events-none"
+          className="absolute left-4 right-4 sm:left-auto sm:right-12 bottom-20 sm:bottom-24 z-20 max-w-sm text-right pointer-events-none"
         >
-          <div className="inline-flex items-center gap-2.5 justify-end mb-2">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.28em] text-brand-cream-muted">
+          <div className="inline-flex items-center gap-2 sm:gap-2.5 justify-end mb-1.5 sm:mb-2">
+            <span className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.28em] text-brand-cream-muted">
               02 // LA COPA DEL CIERVO
             </span>
             <img
               src="/images/ciervo-crest.png"
               alt="Mascota Ciervo"
-              className="w-6 h-6 object-contain"
+              className="w-5 h-5 sm:w-6 sm:h-6 object-contain"
             />
           </div>
-          <h2 className="font-display text-3xl sm:text-5xl uppercase text-brand-cream-bright leading-none">
+          <h2 className="font-display text-2xl sm:text-5xl uppercase text-brand-cream-bright leading-none drop-shadow-[0_6px_18px_rgba(0,0,0,0.85)]">
             EL ESPÍRITU DE PUNILLA DEERS.
           </h2>
         </div>
@@ -535,9 +535,9 @@ export function TrophyScrollHero({
         <div
           ref={finalHeroRef}
           style={{ opacity: 0, pointerEvents: 'none' }}
-          className="relative z-20 max-w-7xl w-full mx-auto px-4 sm:px-6 my-auto pt-16 pb-12"
+          className="relative z-20 max-w-7xl w-full mx-auto px-4 sm:px-6 my-auto pt-20 pb-8 sm:pt-16 sm:pb-12"
         >
-          <div className="lg:w-7/12 space-y-5">
+          <div className="lg:w-7/12 space-y-4 sm:space-y-5">
             <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 bg-brand-surface-alt/90 border border-brand-cream/40 clip-slash-sm text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-brand-cream-bright">
               {hayEnVivo ? (
                 <>
@@ -571,10 +571,10 @@ export function TrophyScrollHero({
               horarios oficiales, perfiles de jugadores y el ranking MVP en vivo.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-1">
               <Link
                 href="/calendario?vista=bracket"
-                className="group bg-brand-cream hover:bg-brand-cream-bright text-brand-surface-alt font-black uppercase tracking-widest text-xs sm:text-sm px-7 py-4 clip-slash-sm inline-flex items-center gap-3 shadow-2xl transition-transform hover:-translate-y-0.5"
+                className="group bg-brand-cream hover:bg-brand-cream-bright text-brand-surface-alt font-black uppercase tracking-widest text-xs sm:text-sm px-6 sm:px-7 py-3.5 sm:py-4 clip-slash-sm inline-flex items-center justify-center gap-3 shadow-2xl transition-transform hover:-translate-y-0.5"
               >
                 <GitFork className="w-4 h-4" />
                 <span>Explorar Bracket</span>
@@ -583,7 +583,7 @@ export function TrophyScrollHero({
 
               <Link
                 href="/calendario"
-                className="bg-brand-surface-alt/90 hover:bg-brand-surface text-brand-cream-bright border border-brand-cream/50 hover:border-brand-cream font-bold uppercase tracking-widest text-xs sm:text-sm px-6 py-4 clip-slash-sm inline-flex items-center gap-2.5 transition-all"
+                className="bg-brand-surface-alt/90 hover:bg-brand-surface text-brand-cream-bright border border-brand-cream/50 hover:border-brand-cream font-bold uppercase tracking-widest text-xs sm:text-sm px-6 py-3.5 sm:py-4 clip-slash-sm inline-flex items-center justify-center gap-2.5 transition-all"
               >
                 <Calendar className="w-4 h-4 text-brand-cream" />
                 <span>
@@ -610,7 +610,7 @@ export function TrophyScrollHero({
           ref={skipBtnRef}
           type="button"
           onClick={handleSkipIntro}
-          className="fixed bottom-6 right-6 z-30 bg-brand-obsidian/80 hover:bg-brand-cream text-brand-cream hover:text-brand-surface-alt border border-brand-cream/30 px-3.5 py-2 clip-slash-sm font-mono text-[10px] font-bold uppercase tracking-widest transition-colors"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 bg-brand-obsidian/85 hover:bg-brand-cream text-brand-cream hover:text-brand-surface-alt border border-brand-cream/30 px-3 py-1.5 sm:px-3.5 sm:py-2 clip-slash-sm font-mono text-[10px] font-bold uppercase tracking-widest transition-colors"
         >
           Saltar intro ↓
         </button>

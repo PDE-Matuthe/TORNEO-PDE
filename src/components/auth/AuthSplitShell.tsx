@@ -289,18 +289,18 @@ function AuthPortalInner({
 
       {/* 2. BARRA SUPERIOR HUD DE TELEMETRÍA REAL DEL TORNEO */}
       <header className="relative z-20 w-full border-b border-white/10 bg-black/40 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-          <Link href="/" className="inline-flex items-center gap-3 group">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <Link href="/" className="inline-flex items-center gap-2.5 sm:gap-3 group min-w-0">
             <img
               src="/images/logo-pde.jpg"
               alt="Punilla Deers Esports"
-              className="w-9 h-9 rounded-md object-cover border border-brand-cream/40 shadow-lg group-hover:scale-105 transition-transform"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-md object-cover border border-brand-cream/40 shadow-lg group-hover:scale-105 transition-transform shrink-0"
             />
-            <div>
-              <div className="text-base sm:text-lg font-black italic uppercase tracking-tighter text-brand-cream-bright leading-none">
+            <div className="min-w-0">
+              <div className="text-sm sm:text-lg font-black italic uppercase tracking-tighter text-brand-cream-bright leading-none truncate">
                 PUNILLA DEERS <span className="text-brand-cream/75">ESPORTS</span>
               </div>
-              <div className="text-[9px] font-mono uppercase tracking-[0.28em] text-brand-cream-muted mt-0.5">
+              <div className="hidden sm:block text-[9px] font-mono uppercase tracking-[0.28em] text-brand-cream-muted mt-0.5 truncate">
                 PORTAL DE CAPITANES // TEMPORADA OFICIAL
               </div>
             </div>
@@ -343,7 +343,7 @@ function AuthPortalInner({
       </header>
 
       {/* 3. COMPOSICIÓN PRINCIPAL: HERO + PASE HOLOGRÁFICO (IZQ) / CONSOLA HUD (DER) */}
-      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
         {/* Columna izquierda: titular + Credencial Holográfica centrados */}
         <section className="lg:col-span-7 flex flex-col justify-center space-y-6 order-2 lg:order-1">
           <div className="space-y-3.5 max-w-xl">

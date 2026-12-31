@@ -92,18 +92,18 @@ export function Navbar({ user = null }: { user?: NavbarUser | null }) {
           }`}
         />
 
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between px-4 py-4 md:px-6">
-          <Link href="/" className="flex items-center gap-3 group">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between px-3.5 py-3 md:px-6 md:py-4 gap-2">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 group min-w-0">
             <img
               src="/images/logo-pde.jpg"
               alt="Punilla Deers Esports"
-              className={`w-9 h-9 rounded-md object-cover border transition-opacity duration-500 ${
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-md object-cover border transition-opacity duration-500 shrink-0 ${
                 isTransparentIntro
                   ? 'border-brand-cream/20 opacity-80'
                   : 'border-brand-cream/30 opacity-100'
               }`}
             />
-            <span className="text-xl md:text-2xl font-black italic text-brand-cream-bright tracking-tighter uppercase">
+            <span className="text-base sm:text-xl md:text-2xl font-black italic text-brand-cream-bright tracking-tighter uppercase truncate">
               PUNILLA DEERS{' '}
               <span className="text-brand-cream/80 group-hover:text-brand-cream-bright transition-colors">
                 ESPORTS
@@ -114,14 +114,14 @@ export function Navbar({ user = null }: { user?: NavbarUser | null }) {
           <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
-            className="inline-flex items-center p-2 w-10 h-10 justify-center text-brand-cream-muted rounded-lg md:hidden hover:bg-brand-surface-alt hover:text-brand-cream-bright focus:outline-none focus:ring-2 focus:ring-brand-cream"
+            className="inline-flex items-center p-2 w-10 h-10 justify-center text-brand-cream-muted rounded-lg md:hidden hover:bg-brand-surface-alt hover:text-brand-cream-bright focus:outline-none focus:ring-2 focus:ring-brand-cream shrink-0"
             aria-label="Abrir menú"
           >
             {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
           <div className={`${open ? 'block' : 'hidden'} w-full md:block md:w-auto`}>
-            <ul className="font-bold flex flex-col p-4 md:p-0 mt-4 border border-brand-border rounded-lg bg-brand-surface-alt md:flex-row md:space-x-6 md:mt-0 md:border-0 md:bg-transparent items-center gap-2 md:gap-0">
+            <ul className="font-bold flex flex-col p-4 md:p-0 mt-3 md:mt-0 border border-brand-border rounded-lg bg-brand-surface-alt md:flex-row md:space-x-6 md:border-0 md:bg-transparent items-center gap-2 md:gap-0 max-h-[calc(100vh-5rem)] overflow-y-auto md:max-h-none md:overflow-visible">
               {links.map((item) => (
                 <li key={item.href}>
                   <Link
@@ -172,7 +172,7 @@ export function Navbar({ user = null }: { user?: NavbarUser | null }) {
                   {menuOpen && (
                     <div
                       role="menu"
-                      className="absolute right-0 mt-3 w-64 rounded-xl bg-[#160c0d]/95 backdrop-blur-xl border border-brand-cream/25 shadow-[0_20px_60px_rgba(0,0,0,0.85)] overflow-hidden z-50"
+                      className="relative md:absolute mt-3 w-[min(16rem,calc(100vw-3rem))] md:w-64 md:right-0 rounded-xl bg-[#160c0d]/95 backdrop-blur-xl border border-brand-cream/25 shadow-[0_20px_60px_rgba(0,0,0,0.85)] overflow-hidden z-50"
                     >
                       {/* Cabecera de cuenta */}
                       <div className="px-4 py-3 border-b border-white/10 flex items-center gap-3 bg-black/30">
