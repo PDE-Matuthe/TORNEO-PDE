@@ -10,8 +10,6 @@ import { TrophyScrollHero } from '@/components/home/TrophyScrollHero'
 import { TiltCard3D } from '@/components/home/TiltCard3D'
 import { RevealOnScroll } from '@/components/home/RevealOnScroll'
 import { AnimatedStatsBar } from '@/components/home/AnimatedStatsBar'
-import { ClipsContestSection } from '@/components/home/ClipsContestSection'
-import { MOCK_APPROVED_CLIPS } from '@/lib/clips-data'
 
 export const dynamic = 'force-dynamic'
 
@@ -77,9 +75,6 @@ export default async function HomePage() {
           ))}
         </div>
       </div>
-
-      {/* 1C. CONCURSO VIRAL DE CLIPS ($100.000) + MURO EN VIVO + BASES */}
-      <ClipsContestSection clips={MOCK_APPROVED_CLIPS} />
 
       {/* 2. PARTIDAS DE HOY (SOBRE OBSIDIANA PROFUNDA) */}
       {partidasHoy.length > 0 && (

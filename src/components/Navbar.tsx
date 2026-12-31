@@ -74,6 +74,7 @@ export function Navbar({ user = null }: { user?: NavbarUser | null }) {
     { href: '/', label: 'Inicio' },
     { href: '/calendario', label: 'Calendario' },
     { href: '/equipos', label: 'Equipos' },
+    { href: '/clips', label: 'Muro de Clips' },
     { href: '/inscripcion', label: 'Inscripción' },
   ]
 

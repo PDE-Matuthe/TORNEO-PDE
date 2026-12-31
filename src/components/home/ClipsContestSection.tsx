@@ -17,11 +17,9 @@ import {
 import {
   CLIP_CATEGORIES,
   CLIP_CONTEST_CONFIG,
-  CLIP_PLATFORMS,
   CLIP_RULES_PLACEHOLDERS,
   formatViewsAR,
   type ClipCategory,
-  type ClipPlatform,
   type ClipStatus,
   type ViralClip,
 } from '@/lib/clips-data'
@@ -41,7 +39,6 @@ function statusStyle(status: ClipStatus): string {
 }
 
 export function ClipsContestSection({ clips }: ClipsContestSectionProps) {
-  const [platform, setPlatform] = useState<'Todos' | ClipPlatform>('Todos')
   const [category, setCategory] = useState<'Todas' | ClipCategory>('Todas')
   const [query, setQuery] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
@@ -59,7 +56,6 @@ export function ClipsContestSection({ clips }: ClipsContestSectionProps) {
     const q = query.trim().toLowerCase()
     return clips
       .filter((clip) => {
-        if (platform !== 'Todos' && clip.plataforma !== platform) return false
         if (category !== 'Todas' && clip.categoria !== category) return false
         if (!q) return true
         return (
@@ -68,7 +64,7 @@ export function ClipsContestSection({ clips }: ClipsContestSectionProps) {
         )
       })
       .sort((a, b) => b.vistasReportadas - a.vistasReportadas)
-  }, [clips, platform, category, query])
+  }, [clips, category, query])
 
   const handleCopyLink = async (clip: ViralClip) => {
     try {
@@ -246,47 +242,25 @@ export function ClipsContestSection({ clips }: ClipsContestSectionProps) {
             </div>
           </div>
 
-          {/* Filtros por plataforma y categoría */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-cream-muted mr-1">
-                Plataforma:
-              </span>
-              {CLIP_PLATFORMS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setPlatform(p)}
-                  className={`px-3.5 py-1.5 clip-slash-sm text-xs font-mono font-bold uppercase tracking-wider border transition-all ${
-                    platform === p
-                      ? 'bg-brand-cream text-brand-surface-alt border-brand-cream'
-                      : 'bg-black/50 text-brand-cream-muted border-white/15 hover:text-brand-cream-bright hover:border-white/30'
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-cream-muted mr-1">
-                Categoría:
-              </span>
-              {CLIP_CATEGORIES.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCategory(c)}
-                  className={`px-3.5 py-1.5 rounded text-xs font-mono font-bold uppercase tracking-wider border transition-all ${
-                    category === c
-                      ? 'bg-red-700 text-white border-red-400'
-                      : 'bg-black/50 text-brand-cream-muted border-white/15 hover:text-brand-cream-bright hover:border-white/30'
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
+          {/* Filtro por categoría */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-brand-cream-muted mr-1">
+              Categoría:
+            </span>
+            {CLIP_CATEGORIES.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCategory(c)}
+                className={`px-3.5 py-1.5 rounded text-xs font-mono font-bold uppercase tracking-wider border transition-all ${
+                  category === c
+                    ? 'bg-red-700 text-white border-red-400'
+                    : 'bg-black/50 text-brand-cream-muted border-white/15 hover:text-brand-cream-bright hover:border-white/30'
+                }`}
+              >
+                {c}
+              </button>
+            ))}
           </div>
 
           {/* Grilla de clips o estado vacío */}

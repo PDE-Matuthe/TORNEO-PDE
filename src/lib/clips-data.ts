@@ -24,13 +24,6 @@ export const CLIP_CONTEST_CONFIG = {
   notaReglamento: 'Bases completas en actualización',
 } as const
 
-export const CLIP_PLATFORMS: Array<'Todos' | ClipPlatform> = [
-  'Todos',
-  'TikTok',
-  'Shorts',
-  'Reels',
-]
-
 export const CLIP_CATEGORIES: Array<'Todas' | ClipCategory> = [
   'Todas',
   'Copa PDE',
@@ -39,48 +32,84 @@ export const CLIP_CATEGORIES: Array<'Todas' | ClipCategory> = [
 ]
 
 /**
- * Datos mock tipados listos para reemplazar por una query a Supabase o API propia
- * (por ejemplo: getApprovedClips() desde src/lib/queries/clips.ts).
+ * Clips destacados cargados con los canales oficiales:
+ * - YouTube Shorts: Nacho Flores (https://www.youtube.com/@Nachopunto2/shorts)
+ * - TikTok: @punilladears (https://www.tiktok.com/@punilladears)
  *
- * Para probar el estado vacío ("Todavía no hay clips aprobados; sé el primero en mandar el tuyo"),
- * dejá este array vacío o usá el filtro/buscador sin coincidencias.
+ * Listo para conectar a Supabase/API más adelante reemplazando este array.
  */
 export const MOCK_APPROVED_CLIPS: ViralClip[] = [
   {
-    id: 'clip-mock-1',
-    titulo: 'Pentakill en el río que dio vuelta la serie en Octavos',
-    creadorHandle: '@punillacaster',
+    id: 'clip-nacho-1',
+    titulo: 'Short destacado de la Copa PDE — Nacho Flores',
+    creadorHandle: '@Nachopunto2 (Nacho Flores)',
     plataforma: 'Shorts',
-    categoria: 'Jugadas',
+    categoria: 'Copa PDE',
     estado: 'Récord actual',
     vistasReportadas: 42800,
-    url: 'https://www.youtube.com/@Nachopunto2',
+    url: 'https://www.youtube.com/@Nachopunto2/shorts',
     thumbnailUrl: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yasuo_0.jpg',
-    fechaPublicacion: 'Hace 2 días',
+    fechaPublicacion: 'YouTube Shorts',
   },
   {
-    id: 'clip-mock-2',
-    titulo: 'El momento exacto donde el caster se quedó sin voz',
-    creadorHandle: '@clips.pde',
+    id: 'clip-pde-tt-1',
+    titulo: 'Clip oficial de Punilla Deers en TikTok',
+    creadorHandle: '@punilladears',
     plataforma: 'TikTok',
     categoria: 'Graciosos',
     estado: 'Aprobado',
     vistasReportadas: 18400,
-    url: 'https://www.tiktok.com/',
+    url: 'https://www.tiktok.com/@punilladears',
     thumbnailUrl: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Draven_0.jpg',
-    fechaPublicacion: 'Hace 3 días',
+    fechaPublicacion: 'TikTok',
   },
   {
-    id: 'clip-mock-3',
-    titulo: 'Así se vivió la previa de la Copa PDE desde el stream',
-    creadorHandle: '@torneopde.ok',
-    plataforma: 'Reels',
+    id: 'clip-nacho-2',
+    titulo: 'Mejor jugada casteada por Nacho Flores en el torneo',
+    creadorHandle: '@Nachopunto2 (Nacho Flores)',
+    plataforma: 'Shorts',
+    categoria: 'Jugadas',
+    estado: 'Aprobado',
+    vistasReportadas: 15200,
+    url: 'https://www.youtube.com/@Nachopunto2/shorts',
+    thumbnailUrl: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Aatrox_0.jpg',
+    fechaPublicacion: 'YouTube Shorts',
+  },
+  {
+    id: 'clip-pde-tt-2',
+    titulo: 'Resumen y mejores momentos en @punilladears',
+    creadorHandle: '@punilladears',
+    plataforma: 'TikTok',
     categoria: 'Copa PDE',
     estado: 'Aprobado',
-    vistasReportadas: 11250,
-    url: 'https://www.instagram.com/',
-    thumbnailUrl: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Aatrox_0.jpg',
-    fechaPublicacion: 'Hace 4 días',
+    vistasReportadas: 11900,
+    url: 'https://www.tiktok.com/@punilladears',
+    thumbnailUrl: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Darius_0.jpg',
+    fechaPublicacion: 'TikTok',
+  },
+  {
+    id: 'clip-nacho-3',
+    titulo: 'Reacción en vivo — Copa Punilla Deers',
+    creadorHandle: '@Nachopunto2 (Nacho Flores)',
+    plataforma: 'Shorts',
+    categoria: 'Graciosos',
+    estado: 'Aprobado',
+    vistasReportadas: 8750,
+    url: 'https://www.youtube.com/@Nachopunto2/shorts',
+    thumbnailUrl: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/LeeSin_0.jpg',
+    fechaPublicacion: 'YouTube Shorts',
+  },
+  {
+    id: 'clip-pde-tt-3',
+    titulo: 'Teamfight clave del bracket — Punilla Deers',
+    creadorHandle: '@punilladears',
+    plataforma: 'TikTok',
+    categoria: 'Jugadas',
+    estado: 'Aprobado',
+    vistasReportadas: 6400,
+    url: 'https://www.tiktok.com/@punilladears',
+    thumbnailUrl: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_0.jpg',
+    fechaPublicacion: 'TikTok',
   },
 ]
 
