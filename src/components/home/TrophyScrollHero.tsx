@@ -75,8 +75,19 @@ export function TrophyScrollHero({
   }
 
   const [webglUnsupported, setWebglUnsupported] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(false)
+
+  // Solo activar la escena WebGL 3D de la copa en escritorio (>= 1024px)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const sync = () => setIsDesktop(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
 
   useEffect(() => {
+    if (!isDesktop) return
     const container = containerRef.current
     const host = canvasHostRef.current
     if (!container || !host) return
@@ -417,7 +428,7 @@ export function TrophyScrollHero({
         host.removeChild(renderer.domElement)
       }
     }
-  }, [])
+  }, [isDesktop])
 
   const handleSkipIntro = () => {
     const el = containerRef.current
@@ -436,7 +447,117 @@ export function TrophyScrollHero({
   ]
 
   return (
-    <div ref={containerRef} className="relative h-[380vh] bg-[#050203]">
+    <>
+      {/* VERSIÓN LIGERA PARA CELULARES Y TABLETS (< 1024px) — SIN WEBGL 3D */}
+      <section className="lg:hidden relative min-h-[92vh] bg-[#050203] flex flex-col justify-between overflow-hidden pt-20">
+        {/* Fondo atmosférico liviano */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 90% 65% at 50% 28%, rgba(124,18,22,0.55) 0%, rgba(56,8,10,0.3) 48%, rgba(5,2,3,0.98) 85%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-grid-pde opacity-45"
+        />
+        <img
+          src="/images/ciervo-crest.png"
+          alt=""
+          draggable={false}
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 top-20 w-60 h-60 object-contain opacity-[0.14] select-none"
+        />
+
+        <div className="relative z-10 flex-1 flex flex-col justify-center px-5 py-10 space-y-5 max-w-xl mx-auto w-full">
+          <div className="inline-flex self-start items-center gap-2 px-3 py-1.5 bg-brand-surface-alt/90 border border-brand-cream/40 clip-slash-sm text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-brand-cream-bright">
+            {hayEnVivo ? (
+              <>
+                <Radio className="w-3.5 h-3.5 text-red-400 animate-pulse" />
+                <span>TRANSMISIÓN EN VIVO AHORA</span>
+              </>
+            ) : (
+              <>
+                <span className="w-2 h-2 rounded-full bg-brand-cream-bright animate-pulse" />
+                <span>{torneoNombre ? torneoNombre : 'TEMPORADA OFICIAL // PDE'}</span>
+              </>
+            )}
+          </div>
+
+          <div className="space-y-2.5">
+            <img
+              src="/images/pde-wordmark.svg"
+              alt="PDE — Punilla Deers Esports"
+              draggable={false}
+              className="w-[230px] sm:w-[300px] max-w-full h-auto select-none drop-shadow-[0_10px_28px_rgba(0,0,0,0.6)]"
+            />
+            <h1 className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.34em] text-brand-cream/90">
+              PUNILLA DEERS ESPORTS // TORNEO OFICIAL
+            </h1>
+          </div>
+
+          <p className="text-brand-cream text-sm leading-relaxed font-medium bg-brand-obsidian/55 backdrop-blur-sm p-3.5 border-l-2 border-brand-cream">
+            Eliminación directa al mejor de una partida. Explorá las llaves, horarios
+            oficiales, perfiles de jugadores y el ranking MVP en vivo.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <Link
+              href="/calendario?vista=bracket"
+              className="group bg-brand-cream hover:bg-brand-cream-bright text-brand-surface-alt font-black uppercase tracking-widest text-xs px-6 py-3.5 clip-slash-sm inline-flex items-center justify-center gap-2.5 shadow-xl"
+            >
+              <GitFork className="w-4 h-4" />
+              <span>Explorar Bracket</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+
+            <Link
+              href="/calendario"
+              className="bg-brand-surface-alt/90 hover:bg-brand-surface text-brand-cream-bright border border-brand-cream/50 font-bold uppercase tracking-widest text-xs px-6 py-3.5 clip-slash-sm inline-flex items-center justify-center gap-2"
+            >
+              <Calendar className="w-4 h-4 text-brand-cream" />
+              <span>
+                {partidasHoyCount > 0
+                  ? `Partidas Hoy (${partidasHoyCount})`
+                  : 'Ver Calendario'}
+              </span>
+            </Link>
+          </div>
+
+          {proximaPartida && (
+            <div className="pt-1 text-[11px] font-mono uppercase tracking-wider text-brand-cream-bright">
+              <Link href={`/partida/${proximaPartida.id}`} className="hover:underline">
+                PRÓXIMA: {proximaPartida.azulNombre} vs {proximaPartida.rojoNombre} ·{' '}
+                {proximaPartida.horaAR} HS ({proximaPartida.fase})
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {/* Cinta marquee inferior */}
+        <div className="relative z-10 w-full bg-brand-cream text-brand-bg border-y border-brand-cream-bright py-2 overflow-hidden select-none">
+          <div className="animate-marquee">
+            {[0, 1].map((dup) => (
+              <div key={dup} className="flex items-center shrink-0">
+                {marqueeItems.map((item, idx) => (
+                  <span
+                    key={`${dup}-${idx}`}
+                    className="font-display text-base sm:text-lg tracking-wider uppercase mx-4 inline-flex items-center gap-4"
+                  >
+                    <span>{item}</span>
+                    <span className="text-brand-surface-alt text-xs">✦</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* VERSIÓN COMPLETA 3D SCROLLYTELLING SOLO PARA PC (>= 1024px) */}
+      <div ref={containerRef} className="hidden lg:block relative h-[380vh] bg-[#050203]">
       <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between">
         {/* 1. FONDO NEGRO PURO INICIAL -> TRANSICIÓN PROGRESIVA AL ROJO OFICIAL #741415 */}
         <div
@@ -648,5 +769,6 @@ export function TrophyScrollHero({
         </div>
       </div>
     </div>
+    </>
   )
 }
