@@ -11,6 +11,7 @@ import {
   ForestForegroundLayers,
   type ForestIntroRefs,
 } from './ForestIntroLayers'
+import { MobileForestIntro } from './MobileForestIntro'
 
 interface TrophyScrollHeroProps {
   torneoNombre: string | null
@@ -448,6 +449,9 @@ export function TrophyScrollHero({
 
   return (
     <>
+      {/* ANIMACIÓN LIGERA DE APERTURA (4s) EN BOSQUE PARA CELULARES Y TABLETS */}
+      <MobileForestIntro />
+
       {/* VERSIÓN LIGERA PARA CELULARES Y TABLETS (< 1024px) — SIN WEBGL 3D */}
       <section className="lg:hidden relative min-h-[92vh] bg-[#050203] flex flex-col justify-between overflow-hidden pt-20">
         {/* Fondo atmosférico liviano */}
